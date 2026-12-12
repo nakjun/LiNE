@@ -39,6 +39,7 @@ def curriculum_state(run, read_json, tail, version='v0.17'):
             "errors": [status["error"]] if status.get("error") else [], "report": f"/report?run={version}",
             "log": status.get("activity", []), "scenes": [], "rmse": None, "refinement": None,
             "curriculum": {"stages": progress, "current": stage, "status": status,
+                           "preview": read_json(run / "previews/latest.json"),
                            "preflight": read_json(run / "preflight.json"), "validation": validation,
                            "validation_history": history, "validation_baseline": baseline.get('cases', {}),
                            "coverage": read_json(run / "data/manifest.json"), "config": config,

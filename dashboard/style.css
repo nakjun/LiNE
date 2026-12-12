@@ -79,6 +79,17 @@ progress::-webkit-progress-value { background: var(--accent); }
 .chart svg polyline { fill: none; stroke: var(--accent); stroke-width: 2.25; vector-effect: non-scaling-stroke; }
 .chart svg circle { fill: var(--panel); stroke: var(--accent); stroke-width: 1.7; }
 .scroll-table { overflow: auto; }
+#preview-panel .section-head, .preview-controls, #preview-scenes {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+#preview-step { color: var(--accent); font-size: 13px; font-weight: 720; font-variant-numeric: tabular-nums; }
+.preview-controls { margin: 13px 0; font-size: 13px; }
+#preview-scenes { justify-content: flex-start; gap: 5px; }
+#preview-scenes button { background: var(--panel-2); color: var(--subtle); font-weight: 650; }
+#preview-scenes button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+#preview-image { width: 100%; height: auto; display: block; border: 1px solid var(--stroke); border-radius: 8px; }
+#preview-description, #preview-note { font-size: 12px; color: var(--subtle); margin-top: 7px; }
+#preview-description { color: var(--ink); font-weight: 620; }
 #validation-panel select { font: inherit; color: var(--ink); background: #fff; padding: 6px 8px; border: 1px solid var(--stroke); border-radius: 6px; }
 #validation-panel summary { cursor: pointer; padding: 12px 0 4px; }
 #validation-status { font-weight: 700; }

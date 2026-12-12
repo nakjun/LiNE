@@ -75,6 +75,26 @@ def tail(path, limit=256_000):
 
 @lru_cache(maxsize=96)
 def read_version(path, modified, size):
+    if os.name == "nt" and path.name in {"status.json", "heartbeat.json", "supervisor.json", "latest.json"}:
+        # WSL publishes by rename. A default Windows read handle can block that rename.
+        import ctypes
+        from ctypes import wintypes
+        import msvcrt
+        create = ctypes.WinDLL("kernel32", use_last_error=True).CreateFileW
+        create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p,
+                           wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
+        create.restype = wintypes.HANDLE
+        # GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, OPEN_EXISTING
+        handle = create(str(path), 0x80000000, 7, None, 3, 0x80, None)
+        if handle == wintypes.HANDLE(-1).value:
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+        except OSError:
+            ctypes.windll.kernel32.CloseHandle(wintypes.HANDLE(handle))
+            raise
+        with os.fdopen(fd, "rb") as stream:
+            return json.load(stream)
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -618,6 +638,16 @@ class Handler(BaseHTTPRequestHandler):
         if path in static:
             filename, kind = static[path]
             return self.send_body(200, (BASE / filename).read_bytes(), kind)
+        if path == "/line-preview":
+            step = query.get("step", [""])[0]
+            scene = query.get("scene", [""])[0]
+            if re.fullmatch(r"[1-9][0-9]{0,5}", step) and scene in ("hang-release", "handoff", "sequential-fold"):
+                folder = CURRICULUM_RUNS["v0.18"] / "previews" / step.zfill(6)
+                ready = read_json(folder / "ready.json") or {}
+                gif = folder / f"{scene}.gif"
+                if ready.get("step") == int(step) and gif.is_file():
+                    return self.send_body(200, gif.read_bytes(), "image/gif")
+            return self.response(404, {"error": "준비된 GIF가 없습니다."})
         if path == "/refinement-preview":
             trial, case = query.get("trial", [""])[0], query.get("case", [""])[0]
             config = (read_json(REFINEMENT_RUN / "references/manifest.json") or {}).get("config", {})

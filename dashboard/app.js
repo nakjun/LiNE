@@ -202,7 +202,39 @@ function showValidation(data) {
   })));
 }
 
+function showPreview(data) {
+  const panel = byId("preview-panel");
+  const preview = data.curriculum?.preview;
+  panel.hidden = !preview?.scenes?.length;
+  if (panel.hidden) return;
+  const signature = String(preview.step) + preview.sha256;
+  if (panel.dataset.loaded === signature) return; // Polling must not restart playback.
+  panel.dataset.loaded = signature;
+  const names = {"hang-release": "매달기·놓기", handoff: "양팔 인계", "sequential-fold": "연속 접기"};
+  const image = byId("preview-image");
+  const scenes = byId("preview-scenes");
+  byId("preview-step").textContent = `LiNE v0.18 · ${n.format(preview.step)} 업데이트`;
+  function choose(scene) {
+    panel.dataset.scene = scene.slug;
+    for (const button of scenes.children) button.setAttribute("aria-pressed", String(button.dataset.slug === scene.slug));
+    const url = "/line-preview?" + new URLSearchParams({step: preview.step, scene: scene.slug});
+    image.alt = names[scene.slug] + " · Newton VBD, LiNE v0.14C, LiNE v0.18 비교";
+    if (image.getAttribute("src") !== url) image.src = url;
+    byId("preview-open").href = url;
+    byId("preview-description").textContent = `유효 기준 ${scene.valid}/${scene.total}프레임 · ${preview.validation ? "정기 검증 재생" : "학습 중 별도 재생"} · 다음 정기 검증 완료 후 자동 갱신`;
+  }
+  scenes.replaceChildren(...preview.scenes.map(scene => {
+    const button = make("button", names[scene.slug]);
+    button.type = "button";
+    button.dataset.slug = scene.slug;
+    button.onclick = () => choose(scene);
+    return button;
+  }));
+  choose(preview.scenes.find(scene => scene.slug === panel.dataset.scene) || preview.scenes[0]);
+}
+
 function showRun(data) {
+  showPreview(data);
   showValidation(data);
   const official = data.official;
   const robot = data.robot;
