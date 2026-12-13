@@ -42,7 +42,8 @@ ROBOT_SCRATCH_VERSION = "v0.16B-pilot"
 NATIVE_ROBOT_VERSION = "v0.16B"
 REFINEMENT_VERSION = "v0.14C-refinement"
 REFINEMENT_RUN = ROOT / "outputs" / "line-v014c-refinement"
-CURRICULUM_RUNS = {"v0.18": ROOT / "outputs" / "line-v018"}
+CURRICULUM_RUNS = {"v0.18": ROOT / "outputs" / "line-v018",
+                   "v0.18B": ROOT / "outputs" / "line-v018b"}
 NATIVE_ROBOT_EVALUATION = ROOT / "outputs" / "line-v016b-native-evaluation"
 RETIRED_VERSIONS = {JOINT_VERSION, ROBOT_SCRATCH_VERSION, NATIVE_ROBOT_VERSION}
 LOCAL_TRAINING = {REFINEMENT_VERSION: REFINEMENT_RUN,
@@ -642,7 +643,10 @@ class Handler(BaseHTTPRequestHandler):
             step = query.get("step", [""])[0]
             scene = query.get("scene", [""])[0]
             if re.fullmatch(r"[1-9][0-9]{0,5}", step) and scene in ("hang-release", "handoff", "sequential-fold"):
-                folder = CURRICULUM_RUNS["v0.18"] / "previews" / step.zfill(6)
+                preview_run = query.get("run", ["v0.18"])[0]
+                if preview_run not in CURRICULUM_RUNS:
+                    return self.response(404, {"error": "Unknown preview run"})
+                folder = CURRICULUM_RUNS[preview_run] / "previews" / step.zfill(6)
                 ready = read_json(folder / "ready.json") or {}
                 gif = folder / f"{scene}.gif"
                 if ready.get("step") == int(step) and gif.is_file():

@@ -171,7 +171,7 @@ function showValidation(data) {
   const evaluating = curriculum.status.phase === "validation" ? ` · ${n.format(curriculum.status.step)}스텝 평가 진행 중` : "";
   byId("validation-status").textContent = cases.length
     ? `${n.format(result.step)} 업데이트 평가 · ${cases.length}장면 · ${result.adopted ? "채택" : "미채택"} · 기준 대비 회귀 ${result.regressions?.length || 0}항목${evaluating}`
-    : `첫 검증은 ${curriculum.config?.first_validation || 250}업데이트, 이후 ${n.format(curriculum.config?.validation_interval || 250)}업데이트마다 평가합니다.${evaluating}`;
+    : `검증 시점은 ${curriculum.config?.source_step ? "10회, 250회" : (curriculum.config?.first_validation || 250) + "회"}, 이후 ${n.format(curriculum.config?.validation_interval || 250)}회마다 평가합니다.${evaluating}`;
   byId("validation-comparison").replaceChildren(...cases.map(([name, item]) => {
     const old = curriculum.validation_baseline?.[name] || {};
     const delta = number(item.audited_rmse_mm) && number(old.audited_rmse_mm) && old.audited_rmse_mm > 0
@@ -213,12 +213,12 @@ function showPreview(data) {
   const names = {"hang-release": "매달기·놓기", handoff: "양팔 인계", "sequential-fold": "연속 접기"};
   const image = byId("preview-image");
   const scenes = byId("preview-scenes");
-  byId("preview-step").textContent = `LiNE v0.18 · ${n.format(preview.step)} 업데이트`;
+  byId("preview-step").textContent = `LiNE ${data.version} · ${n.format(preview.step)} 업데이트`;
   function choose(scene) {
     panel.dataset.scene = scene.slug;
     for (const button of scenes.children) button.setAttribute("aria-pressed", String(button.dataset.slug === scene.slug));
-    const url = "/line-preview?" + new URLSearchParams({step: preview.step, scene: scene.slug});
-    image.alt = names[scene.slug] + " · Newton VBD, LiNE v0.14C, LiNE v0.18 비교";
+    const url = "/line-preview?" + new URLSearchParams({run: data.version, step: preview.step, scene: scene.slug});
+    image.alt = names[scene.slug] + " · Newton VBD, LiNE v0.14C, LiNE " + data.version + " 비교";
     if (image.getAttribute("src") !== url) image.src = url;
     byId("preview-open").href = url;
     byId("preview-description").textContent = `유효 기준 ${scene.valid}/${scene.total}프레임 · ${preview.validation ? "정기 검증 재생" : "학습 중 별도 재생"} · 다음 정기 검증 완료 후 자동 갱신`;
@@ -256,7 +256,8 @@ function showRun(data) {
       top.append(make("strong", `${stage.id}. ${stage.name}`), make("span", `${n.format(stage.completed)} / ${n.format(stage.updates)}`));
       const bar = make("progress"); bar.max = stage.updates; bar.value = stage.completed;
       const mixLabel = curriculum.config?.supervised_local_slots ? "자체 두 번째 창 (낙하 25% 제외) 일반/자기/외부" : "일반/자기/외부";
-      box.append(top, bar, make("small", `전개 ${stage.horizon}스텝 · ${mixLabel} ${stage.mix.map(x => Math.round(x * 100)).join("/")}%`));
+      const prefix = stage.prefix ? `선행 예측 최대 ${stage.prefix} · ` : "";
+      box.append(top, bar, make("small", `${prefix}전개 ${stage.horizon}스텝 · ${mixLabel} ${stage.mix.map(x => Math.round(x * 100)).join("/")}%`));
       return box;
     }));
     byId("curriculum-detail").textContent = curriculum.status.activity?.at(-1) || "데이터 준비 중";
@@ -266,15 +267,20 @@ function showRun(data) {
       "총 유효 학습 창": curriculum.status.windows, "총 미분 물리 스텝": curriculum.status.physics_steps,
       "실제 사용한 에피소드": curriculum.status.seen_episodes,
       "접촉 검사": curriculum.preflight?.passed ? "통과" : "진행 중"};
-    if (curriculum.config?.from_scratch) {
-      metrics["초기화"] = "LiNE-C · 적응형 중력 · 무작위 가중치";
+    if (curriculum.config?.from_scratch || curriculum.config?.source_step) {
+      const source = curriculum.config.source_step;
+      metrics["초기화"] = source ? `v0.18 · ${n.format(source)}회 가중치 · AdamW 초기화` : "LiNE-C · 적응형 중력 · 무작위 가중치";
+      if (source) {
+        metrics["기존 학습 포함 누적 업데이트"] = n.format(source + (curriculum.status.step || 0));
+        metrics["선행 예측 누적 스텝"] = n.format(curriculum.status.prefix_steps || 0);
+      }
       metrics["현재 학습률"] = curriculum.status.learning_rate?.toExponential(3) ?? "—";
       metrics["질량중심 손실 적용 누적 프레임"] = n.format(curriculum.status.flight_frames || 0);
     }
     if (curriculum.config?.supervised_local_slots) {
       metrics["자체 첫 번째 창"] = "유효 VBD 위치 목표 확보 · 학습 분할만 사용";
       metrics["최근 업데이트의 유효 위치 목표 프레임"] = curriculum.status.shape_frames;
-      const labels = {physical:"물리",pose:"위치",motion:"이동",terminal:"마지막 유효 위치",self:"자기접촉",robot:"외부 접촉",stretch:"신장",acceleration:"가속도",flight:"자유 낙하 질량중심"};
+      const labels = {physical:"물리",pose:"위치",motion:"이동",terminal:"마지막 유효 위치",self:"자기접촉",robot:"외부 접촉",stretch:"신장",acceleration:"가속도",flight:"자유 낙하 질량중심",center:"자유 정점 중심 위치"};
       for (const [key,value] of Object.entries(curriculum.status.objective_means || {})) {
         metrics[`가중 loss · ${labels[key] || key}`] = value;
       }

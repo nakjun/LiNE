@@ -206,7 +206,7 @@ def differentiable_window(episode, model, start, horizon, with_contacts, perturb
                           robot_proposal_weight=0., target_valid=None, self_proposal_weight=0.,
                           mask_inactive_contacts=False, contact_metrics=None, self_contact_objectives=None,
                           isolate_contact_queries=False, activation_checkpointing=False,
-                          balanced_objective=None, objective_metrics=None):
+                          balanced_objective=None, objective_metrics=None, roll_in_from=None):
     from nedo.state import History, State
     from nedo_compact import lift_step_scale
     from math import log
@@ -216,6 +216,7 @@ def differentiable_window(episode, model, start, horizon, with_contacts, perturb
         from line_balanced_loss import contact_objective, trajectory_objectives
         penalty = lambda gap, radius: contact_objective(gap, radius, balanced_objective)
     shape_terms = []
+    center_terms = []
 
     if free_flight_weight and not with_contacts:
         raise ValueError("Free-flight loss requires the moving body contact query")
@@ -224,6 +225,10 @@ def differentiable_window(episode, model, start, horizon, with_contacts, perturb
     dt = solver.model.config.dt
     damped_dt = dt * exp(-solver.model.config.damping_rate * dt)
     roll_start = start if episode.direct_start else max(0, start - roll_in_steps) // 8 * 8
+    if roll_in_from is not None:
+        if not episode.direct_start or not 0 <= roll_in_from <= start:
+            raise ValueError("Invalid prediction prefix")
+        roll_start = roll_in_from
     pos, vel, history, *prior = episode.state[roll_start]
     previous_velocity = prior[0] if prior else vel
     mode = solver.config.initialization
@@ -373,6 +378,12 @@ def differentiable_window(episode, model, start, horizon, with_contacts, perturb
             if balanced_objective is not None:
                 pose, motion = trajectory_objectives(candidate, pos, targets[frame], targets[frame-1], free, balanced_objective)
                 shape_terms.append((pose, motion))
+                if balanced_objective.get("center_weight"):
+                    # Translation of the same free vertices used by the validation RMSE.
+                    offset = (candidate[free] - targets[frame][free]).mean(0)
+                    scaled = offset * (1000. / balanced_objective["center_scale_mm"])
+                    center_terms.append(torch.nn.functional.smooth_l1_loss(
+                        scaled, torch.zeros_like(scaled), reduction="sum"))
             target_delta = targets[frame] - targets[frame - 1]
             error = (candidate - targets[frame])[free] * 1000.
             motion_error = ((candidate - pos - target_delta)[free]) * 1000.
@@ -416,6 +427,11 @@ def differentiable_window(episode, model, start, horizon, with_contacts, perturb
         motion = balanced_objective['motion_weight']*shape[:,1].mean()
         terminal = balanced_objective['terminal_weight']*shape[-1,0]
         total = total + pose + motion + terminal
+        if center_terms:
+            center = balanced_objective["center_weight"] * torch.stack(center_terms).mean()
+            total = total + center
+            if objective_metrics is not None:
+                objective_metrics.append({"center": float(center.detach())})
         if objective_metrics is not None:
             objective_metrics.append({'pose':float(pose.detach()),'motion':float(motion.detach()),
                                       'terminal':float(terminal.detach()),'shape_frames':len(shape_terms)})

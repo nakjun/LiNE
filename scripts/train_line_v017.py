@@ -66,7 +66,7 @@ def validation(checkpoint_path,step):
     rows=[r for r in json.loads((DATA/'dataset.json').read_text())['episodes'] if r['name'] in refs['selection']]
     args=SimpleNamespace(output=OUTPUT,updates=step)
     version=json.loads((OUTPUT/'config.json').read_text()).get('version')
-    tag='v018' if version=='v0.18' else 'v017'
+    tag={'v0.18':'v018','v0.18B':'v018b'}.get(version,'v017')
     cases=evaluate(args,f'{tag}-{step:06d}',checkpoint_path,rows,repeats=2,
         progress=lambda name:status(phase='validation',message=f'고정 장면 IPC·유효 RMSE 검증 · {name}'))
     baseline=json.loads((PRIOR/'validation/baseline/summary.json').read_text())['cases']

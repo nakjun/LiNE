@@ -33,7 +33,7 @@ def training_active(output):
 
 
 def target(config):
-    return 50000 if config.get('version') == 'v0.18' else 4000
+    return {'v0.18':50000,'v0.18B':37000}.get(config.get('version'),4000)
 
 
 def completion(output):
@@ -61,9 +61,13 @@ def completion(output):
         raise ValueError(f'Incomplete final checkpoint/data coverage: {missing}')
     if counts['public_accepted']!=2*expected or counts['local_accepted']!=2*expected:
         raise ValueError('Final mixed-data sampling counts differ from the fixed 50:50 protocol')
-    if config.get('version') == 'v0.18':
-        if not saved.get('from_scratch') or saved.get('initialization') != 'adaptive' or saved.get('dat') is not False:
-            raise ValueError('Incorrect adaptive scratch checkpoint')
+    if config.get('version') in ('v0.18','v0.18B'):
+        refine = config['version'] == 'v0.18B'
+        if saved.get('from_scratch') != (not refine) or saved.get('initialization') != 'adaptive' or saved.get('dat') is not False:
+            raise ValueError('Incorrect adaptive checkpoint')
+        if refine and (saved.get('source_sha256') != config['source_sha256'] or
+                       saved.get('source_step') != 13000 or not counts.get('prefix_steps')):
+            raise ValueError('Missing source or prediction prefix evidence')
         if not counts.get('flight_frames') or counts['kinds'].get('flight') != expected//4:
             raise ValueError('Missing free-flight curriculum coverage')
     expected_cases=set(read(output/'references/manifest.json')['config']['selection'])
@@ -124,7 +128,7 @@ def main():
         publish('recovering',message=f'{step}업데이트 체크포인트에서 동일 설정으로 복구합니다.')
         log=output/f'supervisor-restart-{restarts:03d}.log'
         name = config.get('loss_profile','v017b')
-        if name not in ('v017b','v017c','v018'):
+        if name not in ('v017b','v017c','v018','v018b'):
             raise ValueError("Unknown training profile")
         profile = ['--profile',name]
         with log.open('a') as stream:

@@ -15,6 +15,13 @@ from nedo_compact import load_optimizer
 
 
 def main():
+    import argparse
+    global run
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--refine', action='store_true')
+    refine = parser.parse_args().refine
+    if refine:
+        import line_v018b as run
     torch.set_num_threads(1)
     torch.manual_seed(run.SEED)
     out = run.OUTPUT
@@ -25,7 +32,7 @@ def main():
     manifest = run.manifest()
     run.verify_assets(manifest)
     report["data_sha256"] = digest(out/"data/manifest.json")
-    save_pt(out/"initial.pt",run.scratch())
+    save_pt(out/"initial.pt",run.initial_state() if refine else run.scratch())
     report["initial_sha256"] = digest(out/"initial.pt")
     model = load_optimizer(out/"initial.pt")
     assert model.initialization == "adaptive" and model.physical_iterations == 5
@@ -53,9 +60,22 @@ def main():
     row = manifest["episodes"][0]
     episode, targets, valid = cache.get(row)
     start = row["general"][1]
+    horizon, warm = 8, 0
+    if refine:
+        choices, horizon, warm = run.window_pool(row, run.STAGES[-1], 2)
+        start = choices[1]
+        report["source_sha256"] = run.digest(run.SOURCE)
     objectives = []
-    loss,_,final = differentiable_window(episode,model,start,8,True,targets=targets,target_valid=valid,
+    calls = []
+    hook = model.register_forward_hook(lambda *_: calls.append(torch.is_grad_enabled()))
+    loss,_,final = differentiable_window(episode,model,start+warm,horizon,True,targets=targets,target_valid=valid,
+        roll_in_from=start,
         objective_metrics=objectives,activation_checkpointing=True,**run.LOSSES)
+    hook.remove()
+    assert sum(calls)==5*horizon and len(calls)==5*(horizon+warm)
+    if refine:
+        assert any(x.get('center',0)>0 for x in objectives)
+        assert sum(x.get('shape_frames',0) for x in objectives)==horizon
     loss.backward()
     assert torch.isfinite(loss) and all(p.grad is None or torch.isfinite(p.grad).all() for p in model.parameters())
     assert any(x.get("shape_frames",0)>0 for x in objectives)
@@ -66,7 +86,7 @@ def main():
     state = State(x,v,previous_velocity=prev,history=h)
     solver = episode.sim.solver
     with torch.no_grad():
-        for control in episode.sim.controls[start:start+8]:
+        for control in episode.sim.controls[start:start+warm+horizon]:
             _, command = configure_step(solver,control)
             solver.prepare(state,command)
             for _ in range(5):
@@ -74,14 +94,15 @@ def main():
             solver.finish(state)
     difference = float((final.detach()-state.positions).abs().max()*1000)
     assert difference < .001, difference
-    report["robot_start"] = dict(name=row["name"], frame=start,max_difference_mm=difference)
+    report["robot_start"] = dict(name=row["name"], frame=start,max_difference_mm=difference,
+                                 prefix=warm, horizon=horizon, calls=len(calls))
     flight = cache.release(row,start,8)
     free = []
     report["cases"]["flight"] = suite.check(flight,model,8,parity=True,free_flight_frames=free)
     assert len(free)==8 and all(free)
     report["passed"] = True
     atomic(out/"preflight.json",report)
-    print("v0.18 preflight passed", report["robot_start"],flush=True)
+    print(run.VERSION, "preflight passed", report["robot_start"],flush=True)
 
 
 if __name__ == "__main__":

@@ -14,6 +14,8 @@ from render_nedo_robot_demo import RobotGeometry, font, make_panel, load_mujoco,
 from render_line_v014c_confirmation import CASES, INK, MUTED, ACCENT
 
 RUN = ROOT / "outputs/line-v018"
+VERSION = "v0.18"
+TAG = "v018"
 OUT = RUN / "previews"
 WIDTH, HEIGHT, HEADER = 360, 330, 60
 
@@ -45,7 +47,7 @@ def render(folder, source, row, spec, step):
     right /= np.linalg.norm(right)
     up = np.cross(normal,right)
     scale = 1.12*max(abs((xyz-center)@up).max(), abs((xyz-center)@right).max()*HEIGHT/WIDTH)
-    labels = ["Newton VBD", "LiNE v0.14C", "LiNE v0.18"]
+    labels = ["Newton VBD", "LiNE v0.14C", "LiNE " + VERSION]
     width = WIDTH*3
     base = Image.new("RGB",(width,HEIGHT+HEADER+54),"white")
     draw = ImageDraw.Draw(base)
@@ -110,7 +112,7 @@ def publish(step,validation):
     assert file_digest(DATA/"dataset.json")==cfg["dataset_sha256"]
     names = cfg["selection"]
     if validation:
-        source = RUN/"validation"/f"v018-{step:06d}"
+        source = RUN/"validation"/f"{TAG}-{step:06d}"
         evidence = read(RUN/"validation"/f"decision-{step:06d}.json")
         digest = file_digest(RUN/f"step-{step:06d}.pt")
         assert digest==evidence["checkpoint_sha256"]==read(source/"summary.json")["config"]["sha256"]
@@ -151,11 +153,16 @@ def watch():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--refine", action="store_true")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--capture",type=int)
     group.add_argument("--validation",type=int)
     group.add_argument("--watch",action="store_true")
     args = parser.parse_args()
+    if args.refine:
+        RUN = ROOT / "outputs/line-v018b"
+        OUT = RUN / "previews"
+        VERSION, TAG = "v0.18B", "v018b"
     if args.watch:
         watch()
     else:
