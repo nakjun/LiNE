@@ -6,7 +6,9 @@
 
 [학습 설정](docs/line-training.md) · [검증 기록](docs/line-v0.19b.md) · [결과 CSV](docs/benchmarks/v0.19b-500/results.csv) · [전체 지표 JSON](docs/benchmarks/v0.19b-500/results.json) · [릴리즈 노트](docs/releases.md) · [NeDO 원본](https://github.com/zhojyu/nedo)
 
-![LiNE의 무증류 학습, 물리 스텝당 5회 반복 추론, 독립 충돌 검사](docs/assets/line-v019b-workflow.svg)
+![LiNE 시각 초록. 로봇 조작 네 장면과 양팔 접기의 시간별 교차, 최종 49곳의 겹 수를 비교한다.](docs/assets/line-v019b-abstract-ko.png)
+
+[영문 시각 초록](docs/assets/line-v019b-abstract.png) · [논문용 Figure 1 PDF](docs/assets/line-v019b-abstract-figure1.pdf) · [그림 해설과 CVPR 사례 조사](docs/line-visual-abstract.md)
 
 ## 주요 결과
 
@@ -68,6 +70,10 @@
 - RMSE는 같은 시각의 NeDO 자유 정점 위치를 기준으로 계산했다. 실제 천에 대한 실측 오차는 확인하지 않았다. 정착 RMS는 정지 구간의 20 Hz 고역통과 변위다.
 - 한 점 매달기와 양팔 사각 접기를 각각 3회 재생한 결과 LiNE의 최종 위치·방향 최대 반복 편차는 **0 mm·0°**였다. 양팔 접기의 4겹 지점은 LiNE 45·45·45곳, NeDO 46·36·47곳이었다.
 - 별도 고정 명령 연속 접기 검증에서는 B팔이 파지에 실패했다. [검증 조건과 한계](docs/line-v0.19b.md)
+
+## 학습과 추론 과정
+
+![LiNE의 무증류 학습, 물리 스텝당 5회 반복 추론, 독립 충돌 검사](docs/assets/line-v019b-workflow.svg)
 
 ## 코드 구성
 
