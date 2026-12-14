@@ -1,7 +1,7 @@
 """Build the LiNE visual abstract from stored evaluation geometry and audited metrics."""
 import json
 from pathlib import Path
-from statistics import median
+from hashlib import sha256
 
 import numpy as np
 import pyvista as pv
@@ -17,7 +17,8 @@ from run_nedo_robot_dangle import SCENE as DANGLE
 from run_nedo_robot_skirt import SCENE as SKIRT
 from run_nedo_robot_tshirt_lift import SCENE as SHIRT
 from run_nedo_robot_four_layer import OUTPUT as SQUARE
-from line_visual_comparison import KEYS, tracks
+from line_visual_comparison import KEYS, NAMES, tracks
+from report_line_three_way import CASES, COLORS, ORDER, OUT, load_tracks, read
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = ROOT / "docs/benchmarks/v0.19b-500"
@@ -31,11 +32,6 @@ SCENES = [
     ("robot-square", SQUARE, 1.10, "#0689f6", (-1.8, -.28, 1.12), "Bimanual fold"),
 ]
 TIMES = [1.5, 3., 4.5, 6.]
-
-
-def geometry(path):
-    with np.load(path / "rollout.npz") as data:
-        return {k: data[k] for k in ("student_positions", "faces", "qpos", "time_s")}
 
 
 def frame(data, sec):
@@ -94,15 +90,15 @@ def render(data, name, sec, color, direction, scene=None, camera_bounds=None):
 def prepare(report):
     WORK.mkdir(exist_ok=True, parents=True)
     for key, scene, t, color, direction, _ in SCENES:
-        data = geometry(RUN / Path(report["cases"][key]["gif"]).parent)
+        data = load_tracks(key, report["cases"][key])
+        data["student_positions"] = data["student"]
         render(data, key, t, color, direction, scene)
     geo = tracks()
     frames = [frame(geo, t) for t in TIMES]
     bounds = to_world(np.vstack([geo[k][frames] for k in KEYS])).reshape(-1, 3)
     for k in KEYS:
         archived = dict(geo, student_positions=geo[k])
-        for j, sec in enumerate(TIMES):
-            render(archived, f"{k}-fold-{j}", sec, "#0689f6", (1.4, -.6, 1.8), camera_bounds=bounds)
+        render(archived, f"{k}-fold-3", TIMES[-1], "#0689f6", (1.4, -.6, 1.8), camera_bounds=bounds)
 
 
 def register_fonts():
@@ -127,12 +123,12 @@ def register_fonts():
 
 
 INK, MUTED, HAIR = "#10253c", "#475e72", "#cfdae2"
-BLUE, GREEN, RED = "#006bc5", "#007f76", "#bd4433"
-WIDTH, HEIGHT = 1600, 1167
+BLUE, RED = COLORS["student"], "#bd4433"
+WIDTH, HEIGHT = 1600, 1388
 TITLE = "LiNE: A Lightweight Neural Optimizer for Cloth Simulation in Robotic Manipulation"
 
 
-def compose(report, comparison, korean=False, paper=False):
+def compose(suite, comparison, korean=False, paper=False):
     suffix = "-figure1" if paper else "-ko" if korean else ""
     stem = "line-v019b-abstract" + suffix
     path = ASSETS / (stem + ".pdf")
@@ -174,7 +170,7 @@ def compose(report, comparison, korean=False, paper=False):
         label(1566, 92, loc("v0.19B   /   step 500", "v0.19B   /   500스텝"), 23, "Bold", BLUE, "right")
         line(32, 118, 1568, 118)
 
-    # The top row is LiNE only. All comparisons below use exactly one square-fold scene.
+    # Top row shows LiNE. All comparisons use a separate replay at the same simulation time.
     for j, (key, _, _, _, _, title) in enumerate(SCENES):
         x = (207, 578, 976, 1380)[j]
         h = (238, 222, 235, 239)[j]
@@ -182,88 +178,84 @@ def compose(report, comparison, korean=False, paper=False):
         text = loc(title, ("티셔츠 목둘레 당기기", "한 점 매달기", "스커트 들기", "양팔 사각 천 접기")[j])
         label(x, 394, text, 27, "Bold", align="center")
 
-    colors = {"student": BLUE, "teacher10": "#485773", "vbd": "#007b70"}
+    summary = suite["summary"]
+    cases = suite["cases"]
     line(32, 417, 1568, 417, INK, 2)
-    label(34, 459, loc("Bimanual fold", "양팔 사각 천 접기"), 33, "Bold")
-    label(1566, 457, loc("1,089 vertices   /   1,800 steps   /   Same robot motion   /   300 Hz",
-                         "정점 1,089개   /   물리 스텝 1,800회   /   동일 로봇 궤적   /   300 Hz"),
+    label(34, 458, loc("Nine held-out scenes", "보류 장면 9개"), 33, "Bold")
+    label(1566, 456, loc("Median of scene-wise p95 reductions   /   3 runs per solver   /   RTX 3070 Laptop GPU",
+                         "장면별 스텝 p95 단축률의 중앙값   /   솔버별 3회 측정   /   RTX 3070 Laptop GPU"),
           24, color=MUTED, align="right")
-    paired = comparison["methods"]
-    steps = comparison["physics_steps"]
-    for i, key in enumerate(KEYS[1:]):
-        # Each delta has its own denominator. Never compare the fast case with a suite median.
+    for i, key in enumerate(ORDER[:2]):
         x = 32 + 777*i
         c.setFillColor(HexColor(("#eef4fd", "#eaf7f4")[i]))
         c.roundRect(x, HEIGHT-568, 758, 89, 10, stroke=0, fill=1)
-        base = paired[key]
-        pct = comparison["line_p95_reduction_pct"][key]
-        label(x+21, 519, "LiNE vs. " + base["label"], 33, "Black", colors[key])
-        label(x+22, 550, loc("Step p95", "스텝 p95") + f"   {base['p95_ms']:.2f} → {paired['student']['p95_ms']:.2f} ms",
+        base = summary[key]
+        pct = base["median_line_reduction_pct"]
+        label(x+21, 518, "LiNE vs. " + NAMES[key], 33, "Black", COLORS[key])
+        wins = base["line_faster"]
+        label(x+22, 550, loc(f"Lower p95 in {wins}/9 scenes", f"9개 중 {wins}개 장면에서 p95 감소"),
               23, color=INK)
         change = loc("lower", "단축") if pct >= 0 else loc("higher", "증가")
         label(x+734, 540, f"{abs(pct):.1f}% " + change, 46, "Black", BLUE if pct >= 0 else RED, "right", 342)
 
-    xs = [257, 415, 573, 731]
-    label(36, 611, loc("Solver", "솔버"), 24, "Bold", MUTED)
-    for x, sec in zip(xs, TIMES):
-        label(x, 611, f"{sec:.1f} s", 24, "Bold", MUTED, "center")
-    for x, words in ((925, loc("4 layers", "4겹 지점")),
-                     (1148, loc("Unsafe paths", "위험 구간")),
-                     (1434, loc("Step p95 (ms)", "스텝 p95 (ms)"))):
-        label(x, 611, words, 24, "Bold", MUTED, "center")
-    line(32, 625, 1568, 625)
-    lo, hi = 1310, 1552
-    max_ms = max(t["p95_ms"] for row in paired.values() for t in row["timing_runs"])
-    for i, key in enumerate(KEYS):
-        row = paired[key]
-        color = colors[key]
-        y = 690 + i*130
-        line(33, y-51, 33, y+51, color, 7)
-        label(55, y-2, row["label"], 36, "Black", color)
-        caption = loc("5 calls", "5회 호출") if key == "student" else row["iterations"]
-        label(56, y+30, caption, 22, "Text", MUTED)
-        for j, x in enumerate(xs):
-            pic(f"{key}-fold-{j}", x, y, 149, 149*776/960)
-        # Blue sites have exactly four intersections. Orange marks under- or over-folding.
+    names = ("대각선 접기·밀기", "시차 비틀기", "펼쳤다 다시 접기", "깃발 교차축 접기",
+             "깃발 비대칭 접기", "한 점 매달기", "스커트 들기", "양팔 사각 천 접기", "티셔츠 목둘레 당기기")
+    label(34, 612, loc("Scene", "장면"), 26, "Bold")
+    label(315, 612, loc("Steps", "스텝 수"), 23, "Bold", MUTED, "center")
+    label(643, 612, loc("Step p95 (ms)", "스텝 p95 (ms)"), 26, "Bold", INK, "center")
+    label(1247, 612, loc("Unsafe intervals (%)", "위험 구간 비율 (%)"), 26, "Bold", INK, "center")
+    speed_x, risk_x = (459, 641, 823), (1036, 1246, 1456)
+    for k, sx, rx in zip(ORDER, speed_x, risk_x):
+        for x in (sx, rx):
+            label(x, 650, NAMES[k], 25, "Black", COLORS[k], "center")
+    line(32, 665, 1568, 665)
+    peak = max(m["p95_ms"] for case in cases.values() for m in case["methods"].values())
+    for j, (name, case) in enumerate(cases.items()):
+        y = 688 + 45*j
+        if j % 2 == 0:
+            c.setFillColor(HexColor("#f6f9fc"))
+            c.rect(32, HEIGHT-y-22, 1536, 44, stroke=0, fill=1)
+        label(35, y+8, loc(CASES[name].replace("\n", " "), names[j]), 24, "Bold", limit=228)
+        steps = case["physics_steps"]
+        label(315, y+8, f"{steps:,}", 23, "Text", MUTED, "center")
+        for k, sx, rx in zip(ORDER, speed_x, risk_x):
+            row = case["methods"][k]
+            color = COLORS[k]
+            elapsed = row["p95_ms"]
+            line(sx-76, y, sx+1, y, "#e1e9f0", 13)
+            line(sx-76, y, sx-76+77*elapsed/peak, y, color, 13)
+            label(sx+76, y+8, f"{elapsed:.2f}", 24, "Bold", color, "right")
+            # Every timeline maps [0, scene duration] to the same width.
+            a0, width = rx-88, 103
+            line(a0, y, a0+width, y, "#dbe6ed", 15)
+            for a, b in row["unsafe_ranges"]:
+                line(a0+width*a/steps, y, a0+width*b/steps, y, RED, 15)
+            rate = 100*row["unsafe_paths"]/steps
+            label(rx+86, y+8, f"{rate:.1f}", 24, "Bold", RED if rate else MUTED, "right")
+    for x in (367, 920):
+        line(x, 587, x, 1070)
+    line(32, 1071, 1568, 1071)
+    label(34, 1105, loc("NeDO 10 + DAT    /    VBD 5 + DAT    /    LiNE 5", "NeDO 10회 + DAT    /    VBD 5회 + DAT    /    LiNE 5회"),
+          22, "Bold", MUTED)
+    label(1567, 1105, loc("Red marks self, robot or table crossings over time in one replay.",
+                          "빨간색은 한 번의 재생에서 자기·로봇·작업대 교차가 발생한 시간대다."),
+          22, "Bold", RED, "right", 867)
+    line(32, 1130, 1568, 1130, INK, 2)
+    label(34, 1173, loc("Bimanual fold at 6.0 s", "양팔 사각 천 접기 · 6.0초"), 30, "Bold")
+    label(1567, 1171, loc("Blue dots mark four layers. Orange dots mark other layer counts.",
+                          "파란 점은 4겹, 주황색 점은 4겹이 아닌 측정 지점이다."),
+          23, color=MUTED, align="right")
+    for i, key in enumerate(ORDER):
+        row = comparison["methods"][key]
+        x = 34 + 517*i
+        if i:
+            line(x-12, 1201, x-12, 1361)
+        label(x+10, 1255, NAMES[key], 32, "Black", COLORS[key])
+        label(x+10, 1306, f"{row['four_layers']}/49", 34, "Bold")
+        pic(f"{key}-fold-3", x+231, 1283, 226, 226*776/960)
         for (r, col), layers in np.ndenumerate(row["layer_map"]):
             c.setFillColor(HexColor("#2678bb" if layers == 4 else "#ed7d37"))
-            c.circle(834+col*12, HEIGHT-(y-36+r*12), 4.9, fill=1, stroke=0)
-        label(972, y+10, f"{row['four_layers']}/49", 30, "Bold", INK, "center")
-        label(1148, y-5, f"{row['unsafe_paths']:,} / {steps:,}", 26, "Bold", INK, "center")
-        start, end = 1040, 1256
-        line(start, y+22, end, y+22, "#e3ebf2", 19)
-        for a, b in row["unsafe_ranges"]:
-            line(start+(end-start)*a/steps, y+22, start+(end-start)*b/steps, y+22, RED, 19)
-        times = [t["p95_ms"] for t in row["timing_runs"]]
-        label(lo, y-5, f"{row['p95_ms']:.2f}", 31, "Black", color)
-        label(hi, y-5, f"{min(times):.1f}–{max(times):.1f}", 21, "Text", MUTED, "right")
-        line(lo, y+22, hi, y+22, "#e3ebf2", 19)
-        line(lo, y+22, lo+(hi-lo)*row["p95_ms"]/max_ms, y+22, color, 19)
-        line(32, y+65, 1568, y+65)
-
-    label(34, 1051, loc("Orange dots mark counts other than 4", "주황색 점은 4겹이 아닌 지점"), 22, "Bold", "#ac4b12")
-    label(785, 1051, loc("Red marks self or robot crossings over 6 s", "빨간색 띠는 6초 동안의 자기 또는 로봇 교차"), 22, "Bold", RED, "center")
-    label(1567, 1051, loc("Median and range of 3 p95 runs", "3회 측정한 p95의 중앙값과 범위"), 22, "Text", MUTED, "right")
-    line(32, 1073, 1568, 1073, INK, 2)
-    cases = list(report["cases"].values())
-    strict = sum(r["line_zero_crossings"] for r in cases)
-    speed = 100 * (1 - median(r["line_p95_ratio"] for r in cases))
-    methods = report["setup"]["methods"]
-    params = 100 * (1 - methods["student"]["parameters"] / methods["teacher10"]["parameters"])
-    label(34, 1116, loc("9-scene benchmark", "보류 9개 장면 평가"), 25, "Bold")
-    label(34, 1147, "LiNE vs. NeDO", 23, "Bold", MUTED)
-    for x, value, text1, text2, color in [
-            (318, f"{params:.1f}%", loc("fewer parameters", "파라미터 감소"),
-             f"{methods['teacher10']['parameters']:,} → {methods['student']['parameters']:,}", BLUE),
-            (760, f"{speed:.1f}%", loc("lower step p95", "스텝 p95 단축"),
-             loc("scene-wise median", "장면별 단축률 중앙값"), BLUE),
-            (1222, f"{strict}/{len(cases)}", loc("LiNE scenes passed", "LiNE 무관통 장면"),
-             loc("all crossing checks", "내부 경로 포함"), GREEN)]:
-        line(x-25, 1094, x-25, 1149)
-        label(x, 1139, value, 47, "Black", color)
-        x += 103 if "/" in value else 172
-        label(x, 1116, text1, 24, "Bold")
-        label(x, 1147, text2, 22, color=MUTED)
+            c.circle(x+369+col*18, HEIGHT-(1228+r*18), 7.1, fill=1, stroke=0)
     c.save()
     with pymupdf.open(path) as pdf:
         page = pdf[0]
@@ -279,10 +271,20 @@ if __name__ == "__main__":
     parser.add_argument("--reuse-renders", action="store_true")
     args = parser.parse_args()
     results = json.loads((RELEASE / "results.json").read_bytes())
+    suite = read(OUT)
+    comparison = read(RELEASE / "fold-comparison.json")
+    assert list(CASES) == suite["scene_order"]
+    for k in KEYS:
+        assert comparison["methods"][k]["positions_sha256"] == suite["cases"]["robot-square"]["methods"][k]["positions_sha256"]
+    for key, *_ in SCENES:
+        data = load_tracks(key, results["cases"][key])
+        assert sha256(data["student"].tobytes()).hexdigest() == suite["cases"][key]["methods"]["student"]["positions_sha256"]
+        if args.reuse_renders:
+            with np.load(RUN / Path(results["cases"][key]["gif"]).parent / "rollout.npz") as saved:
+                np.testing.assert_array_equal(saved["student_positions"], data["student"])
     if not args.reuse_renders:
         prepare(results)
-    comparison = json.loads((RELEASE / "fold-comparison.json").read_bytes())
     register_fonts()
-    compose(results, comparison)
-    compose(results, comparison, korean=True)
-    compose(results, comparison, paper=True)
+    compose(suite, comparison)
+    compose(suite, comparison, korean=True)
+    compose(suite, comparison, paper=True)

@@ -11,9 +11,15 @@
 - 대시보드 및 실행 폴더 `outputs/line-v019b`의 업데이트 수는 분기 이후 횟수다. 초기 가중치는 `outputs/line-v019/step-000250.pt`이며 SHA-256은 `be67dab93c134a39c1706d81c937dfc0525c65c67c6abe9de59c5823b0c02134`다. 이 파일에는 AdamW 상태가 없어 옵티마이저·난수·집계를 새로 시작한다.
 - 기준 시점은 양팔 인계의 유효 RMSE 13.35 mm, 자기교차 0구간, 로봇 교차 174구간이었다. 정기 검증의 고정 명령 접기는 B팔이 놓쳤다. 별도 우측 끝 탐색 시연에서는 성공했다.
 
-## 500회 고정 후 9개 보류 장면 평가
+## 보류 9개 장면의 NeDO·VBD·LiNE 비교
 
-- [메인 결과와 GIF](../readme.md) · [원자료](benchmarks/v0.19b-500/results.json) · [로컬 보고서](benchmarks/v0.19b-500/index.html). [집계 코드](../scripts/report_line_holdout.py)가 JSON·CSV·두 그래프와 동기화된 GIF 9개를 연결한다.
+- [최종 결과와 GIF](../readme.md) · [비교 방법과 도판](line-visual-abstract.md) · [27개 결과 행](benchmarks/v0.19b-500/suite-comparison.csv) · [충돌 구간과 궤적 해시](benchmarks/v0.19b-500/suite-comparison.json) · [81개 실행의 스텝별 시간](benchmarks/v0.19b-500/suite-timings-ms.npz)
+- 양팔 사각 접기의 기존 3자 계측을 유지했다. 나머지 8개 장면은 동일 체크포인트·입력으로 세 솔버의 순서를 순환해 다시 측정했다. IPC·떨림·위치 오차는 솔버당 한 번씩 별도로 재생해 계산했다.
+- 기존 2자 평가와는 계측 세션 및 반복 재생의 집계 기준이 다르다. 아래 표는 당시의 재현성·내부 경로 검사를 추적하기 위한 기록으로 보존한다.
+
+## 최초 2자 평가 기록
+
+- [2자 평가 원자료](benchmarks/v0.19b-500/results.json) · [로컬 보고서](benchmarks/v0.19b-500/index.html). [집계 코드](../scripts/report_line_holdout.py)가 JSON·CSV·두 그래프와 동기화된 GIF 9개를 연결한다.
 - 기존 v0.14C 평가와 메시·명령·로봇 충돌체 해시를 대조했다. RTX 3070 Laptop GPU에서 NeDO 10회 + DAT와 LiNE 5회를 번갈아 3회 계측했다. 90스텝 예열 후 각 재생 p95의 중앙값을 사용했다. 모든 장면에서 20% 단축 목표를 통과했다. 장면별 단축률 중앙값은 37.5%다.
 - 무관통률은 확정 프레임 사이 0 mm IPC 위험 구간의 합집합으로 계산한 최저 재생값이다. 작업대는 티셔츠만 검사했다. RMSE는 이번에 재생한 NeDO 대비 자유 정점 전체 궤적의 차이다. 실제 천의 실측 오차와 구분한다.
 

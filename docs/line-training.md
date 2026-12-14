@@ -2,7 +2,7 @@
 
 **LiNE: A Lightweight Neural Optimizer for Cloth Simulation in Robotic Manipulation**
 
-[선택과 평가](line-v0.19b.md) · [실행 설정 JSON](benchmarks/v0.19b-500/config.json) · [체크포인트 기록](benchmarks/v0.19b-500/selection.json) · [이전 v0.14C 설정](line-v0.14c-training.md)
+[선택과 평가](line-v0.19b.md) · [9개 장면 3자 비교](benchmarks/v0.19b-500/suite-comparison.json) · [실행 설정 JSON](benchmarks/v0.19b-500/config.json) · [체크포인트 기록](benchmarks/v0.19b-500/selection.json) · [이전 v0.14C 설정](line-v0.14c-training.md)
 
 ## 환경과 라이브러리
 
@@ -41,4 +41,4 @@
 ## 체크포인트 선택
 
 - 결정론적 v0.14C에서 시작한 v0.19의 250번째 가중치를 이어받아 AdamW를 새로 초기화했다. 보류 평가 전에 **v0.19B 추가 500회**를 고정했다. 555회 복구 저장본은 평가에 쓰지 않았다. 2·3단계는 진행하지 않았다.
-- `step-000500.pt`와 `selected.pt`의 SHA-256은 `1377d812ff30adb62f0d15eaced79b406160870a5bd05b8459b028c3410912e2`이다. [평가 원자료](benchmarks/v0.19b-500/results.json)에 모델·메시·제어 입력 해시가 있다.
+- `step-000500.pt`와 `selected.pt`의 SHA-256은 `1377d812ff30adb62f0d15eaced79b406160870a5bd05b8459b028c3410912e2`이다. [3자 비교 원자료](benchmarks/v0.19b-500/suite-comparison.json)에 NeDO·LiNE 모델 및 공통 메시·제어 입력·로봇 충돌체 해시가 있다. VBD 비교에는 학습 목표를 생성할 때와 다른 [공유 접촉 설정](line-visual-abstract.md)을 썼다.

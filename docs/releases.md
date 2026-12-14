@@ -4,7 +4,9 @@
 
 ## 버전별 변경
 
-- **v0.19B · 양팔 접기 3자 비교** — LiNE·NeDO·VBD를 한 세션에서 순서를 바꿔 계측했다. 시간별 형상, 최종 겹 수, 위험 구간과 p95 범위를 나란히 담았다. [비교 조건과 시각 초록](line-visual-abstract.md) · [동기화 GIF](assets/line-v019b-fold-comparison.gif)
+- **v0.19B · 9개 장면 3자 비교** — 추가 500회 가중치를 유지하고 나머지 8개 장면에서 NeDO·VBD·LiNE를 재측정했다. 시각 초록과 그래프에 장면별 p95 및 위험 구간을 함께 표시하고 동기화 GIF 8개를 추가했다. [3자 평가 CSV](benchmarks/v0.19b-500/suite-comparison.csv) · [기존 2자 평가와 GIF](benchmarks/v0.19b-500/index.html)
+
+- **v0.19B · 양팔 접기 3자 비교** — LiNE·NeDO·VBD를 한 세션에서 순서를 바꿔 계측했다. 시간별 형상, 최종 겹 수, 위험 구간과 p95 범위를 나란히 담았다. [기존 양팔 접기 시각 초록](https://github.com/nakjun/Sim2PhysicalAI/blob/3cb84fe/docs/assets/line-v019b-abstract-ko.png) · [동기화 GIF](assets/line-v019b-fold-comparison.gif)
 
 - **v0.19B · 시각 초록** — 보류 장면의 저장 궤적에서 네 가지 로봇 조작을 다시 렌더링했다. 양팔 접기에는 프레임 사이 교차와 7×7 지점의 최종 겹 수를 함께 표시했다. [국문·영문 도판과 CVPR 사례](line-visual-abstract.md) · [논문용 그림](assets/line-v019b-abstract-figure1.pdf)
 

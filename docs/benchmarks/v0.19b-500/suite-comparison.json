@@ -1,0 +1,2405 @@
+{
+  "setup": {
+    "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+    "torch": "2.14.1+cu126",
+    "warp": "1.18.0",
+    "hz": 300,
+    "warmup_steps": 90,
+    "order": [
+      [
+        "teacher10",
+        "vbd",
+        "student"
+      ],
+      [
+        "vbd",
+        "student",
+        "teacher10"
+      ],
+      [
+        "student",
+        "teacher10",
+        "vbd"
+      ]
+    ],
+    "ipc_interval_index": "zero-based, half-open ranges",
+    "repeats": 3,
+    "pose_source": "One separate ordinary capture per method. Original matched fold retained.",
+    "methods": {
+      "teacher10": {
+        "parameters": 113574,
+        "checkpoint_sha256": "2be06733c735120e89ad008b1a79e216290a3026db9b83d5cb6389e06b3c498f",
+        "passes": 10,
+        "dat": true
+      },
+      "student": {
+        "parameters": 29142,
+        "checkpoint_sha256": "1377d812ff30adb62f0d15eaced79b406160870a5bd05b8459b028c3410912e2",
+        "passes": 5,
+        "dat": false,
+        "robot_contact_response": "committed"
+      },
+      "vbd": {
+        "solver": "Newton VBD with NeDO contact and DAT",
+        "sweeps": 5,
+        "substeps": 1,
+        "dat": true
+      }
+    }
+  },
+  "scene_order": [
+    "diagonal_slide",
+    "delayed_twist",
+    "reopen_refold",
+    "diffcloth-flag-cross",
+    "diffcloth-flag-offset",
+    "robot-dangle",
+    "robot-skirt",
+    "robot-square",
+    "robot-tshirt-neck-lift"
+  ],
+  "cases": {
+    "diagonal_slide": {
+      "vertices": 289,
+      "physics_steps": 555,
+      "mesh_sha256": "85c70ddfbdb77712579be308e38337c4e566a71d383c756ea7eeb2c9556b232d",
+      "control_sha256": "47b3205b57d6839635e408fe7d42d8e2844db099e734789d19d28b556100158b",
+      "colliders_sha256": null,
+      "settling_window_s": [
+        1.55,
+        1.83
+      ],
+      "methods": {
+        "teacher10": {
+          "label": "NeDO",
+          "positions_sha256": "a85d5750719fa9b11218bebea2c0305356cf1a6ca835d7d42876f3ff577e87c4",
+          "timing_runs": [
+            {
+              "p95_ms": 23.65499519999686,
+              "total_ms": 7644.934666000011
+            },
+            {
+              "p95_ms": 27.5150004000011,
+              "total_ms": 8146.262125000043
+            },
+            {
+              "p95_ms": 21.845362600006958,
+              "total_ms": 7194.71099799992
+            }
+          ],
+          "p95_ms": 23.65499519999686,
+          "total_s": 7.644934666000011,
+          "settling_rms_um": 13.450739274420721,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 0.0,
+          "final_rmse_vs_nedo_mm": 0.0,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "unsafe_ranges": [],
+          "archive_positions_sha256": "9325efd9d124cdf47dca7d2554a2b4e3c6b2fa7e5c2a6973d329f95f59194fa2",
+          "archive_replay_free_rmse_mm": 16.840603202581406,
+          "archive_replay_peak_vertex_mm": 68.79720836877823
+        },
+        "vbd": {
+          "label": "VBD",
+          "positions_sha256": "7a2621eb002860f1213d090febbfa7b03f8dcff9d01aaa8f50db64944e5ad6fd",
+          "timing_runs": [
+            {
+              "p95_ms": 19.15462550000413,
+              "total_ms": 5725.54257699997
+            },
+            {
+              "p95_ms": 10.01280210000175,
+              "total_ms": 4761.257235999941
+            },
+            {
+              "p95_ms": 13.820128100000769,
+              "total_ms": 5088.325524000297
+            }
+          ],
+          "p95_ms": 13.820128100000769,
+          "total_s": 5.088325524000298,
+          "settling_rms_um": 55.62056251546847,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 17.014261335134506,
+          "final_rmse_vs_nedo_mm": 17.074616625905037,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "unsafe_ranges": []
+        },
+        "student": {
+          "label": "LiNE",
+          "positions_sha256": "b46bc42b0c6aec559a46dd5e9615d99915ce49b99ed1a2e025b59e739b88f7a2",
+          "timing_runs": [
+            {
+              "p95_ms": 13.16649220000129,
+              "total_ms": 3597.645994000068
+            },
+            {
+              "p95_ms": 12.818718000002605,
+              "total_ms": 3692.0488809998633
+            },
+            {
+              "p95_ms": 6.594804699997777,
+              "total_ms": 3262.7093159999204
+            }
+          ],
+          "p95_ms": 12.818718000002605,
+          "total_s": 3.597645994000068,
+          "settling_rms_um": 15.05013135540683,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 40.98062589764595,
+          "final_rmse_vs_nedo_mm": 59.254664927721024,
+          "safe_path_pct": 47.027027027027025,
+          "unsafe_poses": 294,
+          "unsafe_paths": 294,
+          "self_ranges": [
+            [
+              261,
+              555
+            ]
+          ],
+          "self_paths": 294,
+          "self_poses": 294,
+          "unsafe_ranges": [
+            [
+              261,
+              555
+            ]
+          ],
+          "archive_positions_sha256": "b46bc42b0c6aec559a46dd5e9615d99915ce49b99ed1a2e025b59e739b88f7a2",
+          "archive_replay_free_rmse_mm": 0.0,
+          "archive_replay_peak_vertex_mm": 0.0
+        }
+      },
+      "line_p95_reduction_pct": {
+        "teacher10": 45.809678287297615,
+        "vbd": 7.246026178282017
+      }
+    },
+    "delayed_twist": {
+      "vertices": 625,
+      "physics_steps": 555,
+      "mesh_sha256": "68141d83637de98f67d816d6fde1afea75b8675f1ba9f4a7ae2f02ed45331ef8",
+      "control_sha256": "35bcef0b74b42e9d4467f89304b85515190c8a26d6dcfa9aa8189fcfbb40d7b3",
+      "colliders_sha256": null,
+      "settling_window_s": [
+        1.55,
+        1.83
+      ],
+      "methods": {
+        "teacher10": {
+          "label": "NeDO",
+          "positions_sha256": "50b8b1cc6dda06fc3add00afc28aa8721316a6c8773e68af2391c560cc4c46a5",
+          "timing_runs": [
+            {
+              "p95_ms": 26.851379400004287,
+              "total_ms": 8447.194498000172
+            },
+            {
+              "p95_ms": 15.38476919999141,
+              "total_ms": 7362.5927479997135
+            },
+            {
+              "p95_ms": 24.64949430000442,
+              "total_ms": 7855.00238900002
+            }
+          ],
+          "p95_ms": 24.64949430000442,
+          "total_s": 7.8550023890000205,
+          "settling_rms_um": 21.269128752098702,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 0.0,
+          "final_rmse_vs_nedo_mm": 0.0,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "unsafe_ranges": [],
+          "archive_positions_sha256": "8027262f5e8469a381f812f62dcb2cbefdb94d216eb67ef97635d6668ce8436e",
+          "archive_replay_free_rmse_mm": 2.7271693106740713,
+          "archive_replay_peak_vertex_mm": 34.25008803606033
+        },
+        "vbd": {
+          "label": "VBD",
+          "positions_sha256": "5b4d339f248e4a37a9b83a18a574d782d3e714ed5ebdb381208f8c514473b51e",
+          "timing_runs": [
+            {
+              "p95_ms": 13.915633900003826,
+              "total_ms": 5423.953160000125
+            },
+            {
+              "p95_ms": 15.428964499997733,
+              "total_ms": 5250.606007999692
+            },
+            {
+              "p95_ms": 16.559822399997856,
+              "total_ms": 5329.689465999592
+            }
+          ],
+          "p95_ms": 15.428964499997733,
+          "total_s": 5.329689465999592,
+          "settling_rms_um": 1.3727273600715184,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 10.54901722818613,
+          "final_rmse_vs_nedo_mm": 3.2002651132643223,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "unsafe_ranges": []
+        },
+        "student": {
+          "label": "LiNE",
+          "positions_sha256": "be4c3fda3758c4e57cbdea22e2ab21e3d6fbe92e259f6e02577d33f832cd8a56",
+          "timing_runs": [
+            {
+              "p95_ms": 11.908405700002334,
+              "total_ms": 3676.577104000088
+            },
+            {
+              "p95_ms": 10.538793900010992,
+              "total_ms": 4075.606112000088
+            },
+            {
+              "p95_ms": 12.323158300000614,
+              "total_ms": 3763.1701109995956
+            }
+          ],
+          "p95_ms": 11.908405700002334,
+          "total_s": 3.7631701109995954,
+          "settling_rms_um": 0.7408149253372959,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 5.983040668070316,
+          "final_rmse_vs_nedo_mm": 6.780269555747509,
+          "safe_path_pct": 61.98198198198198,
+          "unsafe_poses": 211,
+          "unsafe_paths": 211,
+          "self_ranges": [
+            [
+              344,
+              555
+            ]
+          ],
+          "self_paths": 211,
+          "self_poses": 211,
+          "unsafe_ranges": [
+            [
+              344,
+              555
+            ]
+          ],
+          "archive_positions_sha256": "be4c3fda3758c4e57cbdea22e2ab21e3d6fbe92e259f6e02577d33f832cd8a56",
+          "archive_replay_free_rmse_mm": 0.0,
+          "archive_replay_peak_vertex_mm": 0.0
+        }
+      },
+      "line_p95_reduction_pct": {
+        "teacher10": 51.689046618695954,
+        "vbd": 22.817855339520133
+      }
+    },
+    "reopen_refold": {
+      "vertices": 441,
+      "physics_steps": 555,
+      "mesh_sha256": "4914adcec6911ea87439bc045766c168a40da8200f783a4426b4a69c4e4f29f5",
+      "control_sha256": "3cd5f956369d4e82718499a2d0952695abb965bfd657fe2e33893e696934b602",
+      "colliders_sha256": null,
+      "settling_window_s": [
+        1.55,
+        1.83
+      ],
+      "methods": {
+        "teacher10": {
+          "label": "NeDO",
+          "positions_sha256": "c2e59275ca93c403b888e01393a1803f3e8af73952bd4686a887449e28493666",
+          "timing_runs": [
+            {
+              "p95_ms": 19.380387300006404,
+              "total_ms": 7594.16412599984
+            },
+            {
+              "p95_ms": 17.71293110001579,
+              "total_ms": 7326.378903999938
+            },
+            {
+              "p95_ms": 21.88427080002099,
+              "total_ms": 7686.876415000171
+            }
+          ],
+          "p95_ms": 19.380387300006404,
+          "total_s": 7.59416412599984,
+          "settling_rms_um": 46.25223407377757,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 0.0,
+          "final_rmse_vs_nedo_mm": 0.0,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "unsafe_ranges": [],
+          "archive_positions_sha256": "379e5650f2afa4124f6898d10bac6dfb963cccc53c591834580c9ac485553ba0",
+          "archive_replay_free_rmse_mm": 2.962798345834017,
+          "archive_replay_peak_vertex_mm": 36.53058409690857
+        },
+        "vbd": {
+          "label": "VBD",
+          "positions_sha256": "577f50f165450bb7448aeece0bc38222548fb66ca711433e5294e61a844dfff1",
+          "timing_runs": [
+            {
+              "p95_ms": 11.147454200002468,
+              "total_ms": 4936.148131999801
+            },
+            {
+              "p95_ms": 15.460215000007326,
+              "total_ms": 5281.907990999912
+            },
+            {
+              "p95_ms": 11.62202179999667,
+              "total_ms": 5153.953875000098
+            }
+          ],
+          "p95_ms": 11.62202179999667,
+          "total_s": 5.153953875000099,
+          "settling_rms_um": 89.18693658761596,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 33.15481171011925,
+          "final_rmse_vs_nedo_mm": 58.133650571107864,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "unsafe_ranges": []
+        },
+        "student": {
+          "label": "LiNE",
+          "positions_sha256": "0c10154d789a221a8c4ccc7f10307dea96f8b96359e2aa9892f9c1f83c473299",
+          "timing_runs": [
+            {
+              "p95_ms": 6.853111800012354,
+              "total_ms": 3398.4750219992466
+            },
+            {
+              "p95_ms": 7.323479099986229,
+              "total_ms": 3469.9993190001237
+            },
+            {
+              "p95_ms": 13.54078190000788,
+              "total_ms": 3882.537766000468
+            }
+          ],
+          "p95_ms": 7.323479099986229,
+          "total_s": 3.4699993190001237,
+          "settling_rms_um": 8.197518692882149,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 27.535799890756607,
+          "final_rmse_vs_nedo_mm": 31.255438923835754,
+          "safe_path_pct": 35.85585585585586,
+          "unsafe_poses": 356,
+          "unsafe_paths": 356,
+          "self_ranges": [
+            [
+              199,
+              555
+            ]
+          ],
+          "self_paths": 356,
+          "self_poses": 356,
+          "unsafe_ranges": [
+            [
+              199,
+              555
+            ]
+          ],
+          "archive_positions_sha256": "0c10154d789a221a8c4ccc7f10307dea96f8b96359e2aa9892f9c1f83c473299",
+          "archive_replay_free_rmse_mm": 0.0,
+          "archive_replay_peak_vertex_mm": 0.0
+        }
+      },
+      "line_p95_reduction_pct": {
+        "teacher10": 62.21190533182064,
+        "vbd": 36.986186861322814
+      }
+    },
+    "diffcloth-flag-cross": {
+      "vertices": 723,
+      "physics_steps": 711,
+      "mesh_sha256": "7fec1b5f0f6134a2c1510815501ef72de1c3ec64b6b23cb2d14e880e421154a4",
+      "control_sha256": "fc496487c8eb79e1ed106cfdca7541aeb1ab8573e49fb46b3019b25d48b3f222",
+      "colliders_sha256": null,
+      "settling_window_s": [
+        2.27,
+        2.35
+      ],
+      "methods": {
+        "teacher10": {
+          "label": "NeDO",
+          "positions_sha256": "30bd867947d15dcb6ac629fcee81c803ae9dfba90ef510a97532750d8fc5eaa9",
+          "timing_runs": [
+            {
+              "p95_ms": 22.813958000028833,
+              "total_ms": 10195.294635999915
+            },
+            {
+              "p95_ms": 24.26533650000806,
+              "total_ms": 9988.549863999539
+            },
+            {
+              "p95_ms": 22.315657999996574,
+              "total_ms": 10041.288163000616
+            }
+          ],
+          "p95_ms": 22.813958000028833,
+          "total_s": 10.041288163000615,
+          "settling_rms_um": 10.094497649387264,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 0.0,
+          "final_rmse_vs_nedo_mm": 0.0,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "unsafe_ranges": [],
+          "archive_positions_sha256": "ff9871892a63a8c90a4fbc3fedb620c6f87fe2b7a35db6b3b629811be8c9bbbf",
+          "archive_replay_free_rmse_mm": 0.25319214910268784,
+          "archive_replay_peak_vertex_mm": 12.987416237592697
+        },
+        "vbd": {
+          "label": "VBD",
+          "positions_sha256": "74589a41438f4bf9b2d164d0b6a924cca84e0e0f1263358c50e2ef306b6607ed",
+          "timing_runs": [
+            {
+              "p95_ms": 22.624821000022166,
+              "total_ms": 8379.752163998375
+            },
+            {
+              "p95_ms": 20.065107500016666,
+              "total_ms": 8359.62445400014
+            },
+            {
+              "p95_ms": 18.70857849999652,
+              "total_ms": 7962.8960169995935
+            }
+          ],
+          "p95_ms": 20.065107500016666,
+          "total_s": 8.35962445400014,
+          "settling_rms_um": 5.553601013970693,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 2.1248972043395042,
+          "final_rmse_vs_nedo_mm": 1.2151608243584633,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "unsafe_ranges": []
+        },
+        "student": {
+          "label": "LiNE",
+          "positions_sha256": "b6a6a194e071ebb4aa4580461416a3bf6feaa2b909840f640ed15802562a5b07",
+          "timing_runs": [
+            {
+              "p95_ms": 12.316603499982648,
+              "total_ms": 5016.255396000702
+            },
+            {
+              "p95_ms": 13.925272499989205,
+              "total_ms": 5306.25071799983
+            },
+            {
+              "p95_ms": 13.663031500044553,
+              "total_ms": 5155.068053000491
+            }
+          ],
+          "p95_ms": 13.663031500044553,
+          "total_s": 5.155068053000491,
+          "settling_rms_um": 9.659593905552791,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 0.977839226834476,
+          "final_rmse_vs_nedo_mm": 0.8291066624224186,
+          "safe_path_pct": 80.028129395218,
+          "unsafe_poses": 142,
+          "unsafe_paths": 142,
+          "self_ranges": [
+            [
+              569,
+              711
+            ]
+          ],
+          "self_paths": 142,
+          "self_poses": 142,
+          "unsafe_ranges": [
+            [
+              569,
+              711
+            ]
+          ],
+          "archive_positions_sha256": "b6a6a194e071ebb4aa4580461416a3bf6feaa2b909840f640ed15802562a5b07",
+          "archive_replay_free_rmse_mm": 0.0,
+          "archive_replay_peak_vertex_mm": 0.0
+        }
+      },
+      "line_p95_reduction_pct": {
+        "teacher10": 40.11108681787139,
+        "vbd": 31.90651233723415
+      }
+    },
+    "diffcloth-flag-offset": {
+      "vertices": 949,
+      "physics_steps": 771,
+      "mesh_sha256": "4b447f5d814ccdadd2b5298970a9bb457cdf0b47a116579505cf3e4ce897e5bc",
+      "control_sha256": "44e093c67b848159e2f04506c40b1ea2a9c35fc106a9e118b4a104099f43d9c7",
+      "colliders_sha256": null,
+      "settling_window_s": [
+        2.47,
+        2.5500000000000003
+      ],
+      "methods": {
+        "teacher10": {
+          "label": "NeDO",
+          "positions_sha256": "520bfe902d21b52bdf3b1bbfe1e2a4647c95550f968fe3c82db42f806edd9cd7",
+          "timing_runs": [
+            {
+              "p95_ms": 23.903509999996686,
+              "total_ms": 11094.582246999438
+            },
+            {
+              "p95_ms": 21.021198499994398,
+              "total_ms": 10284.203205000153
+            },
+            {
+              "p95_ms": 21.88169300004006,
+              "total_ms": 10550.502561999167
+            }
+          ],
+          "p95_ms": 21.88169300004006,
+          "total_s": 10.550502561999167,
+          "settling_rms_um": 8.998165234124606,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 0.0,
+          "final_rmse_vs_nedo_mm": 0.0,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "unsafe_ranges": [],
+          "archive_positions_sha256": "d65952cfa18015babd6117b424b677fd730d0e32d7a35f61b1508150f38d4e49",
+          "archive_replay_free_rmse_mm": 0.3867774794343859,
+          "archive_replay_peak_vertex_mm": 13.936175964772701
+        },
+        "vbd": {
+          "label": "VBD",
+          "positions_sha256": "f93089f9600476d614187377457de45fbb48b0c81d36a78ba0886ff132dde146",
+          "timing_runs": [
+            {
+              "p95_ms": 18.6266864999709,
+              "total_ms": 8708.189510000238
+            },
+            {
+              "p95_ms": 13.773665499996923,
+              "total_ms": 8440.340959999447
+            },
+            {
+              "p95_ms": 17.597759500006305,
+              "total_ms": 8392.029483999693
+            }
+          ],
+          "p95_ms": 17.597759500006305,
+          "total_s": 8.440340959999446,
+          "settling_rms_um": 3.988222171907617,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 3.1151326838880777,
+          "final_rmse_vs_nedo_mm": 0.6686499109491706,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "unsafe_ranges": []
+        },
+        "student": {
+          "label": "LiNE",
+          "positions_sha256": "ceac2d8cff682f5e893981afe5b798d6acc9f0f0b3f0407d29503d89291848a5",
+          "timing_runs": [
+            {
+              "p95_ms": 10.672538500017481,
+              "total_ms": 5411.9070580009065
+            },
+            {
+              "p95_ms": 15.433908000005658,
+              "total_ms": 5783.519765000278
+            },
+            {
+              "p95_ms": 7.925292000010131,
+              "total_ms": 5055.940078000105
+            }
+          ],
+          "p95_ms": 10.672538500017481,
+          "total_s": 5.4119070580009065,
+          "settling_rms_um": 9.46033943392944,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 1.0514099849388003,
+          "final_rmse_vs_nedo_mm": 0.6589332479052246,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "unsafe_ranges": [],
+          "archive_positions_sha256": "ceac2d8cff682f5e893981afe5b798d6acc9f0f0b3f0407d29503d89291848a5",
+          "archive_replay_free_rmse_mm": 0.0,
+          "archive_replay_peak_vertex_mm": 0.0
+        }
+      },
+      "line_p95_reduction_pct": {
+        "teacher10": 51.2261756894316,
+        "vbd": 39.3528562541518
+      }
+    },
+    "robot-dangle": {
+      "vertices": 625,
+      "physics_steps": 990,
+      "mesh_sha256": "fc9373077c4a745b9d68d538619be11cddf01baa20718d9de47f506ad2386521",
+      "control_sha256": "3d1582ce236542b1671372ad94d8baa19164fcfcf5a51c02faa706277d3193b6",
+      "colliders_sha256": "3524ebc600f82422fe058742f99d707b039f5ca155db67beb145a6535f081088",
+      "settling_window_s": [
+        1.75,
+        3.28
+      ],
+      "methods": {
+        "teacher10": {
+          "label": "NeDO",
+          "positions_sha256": "4a29b39b0a6361cc9bacc924d6aacaedb07b00afa9d3edcb3b6269bee726c6c6",
+          "timing_runs": [
+            {
+              "p95_ms": 27.59397629999966,
+              "total_ms": 16386.808803998974
+            },
+            {
+              "p95_ms": 25.035712900006498,
+              "total_ms": 16025.301802998343
+            },
+            {
+              "p95_ms": 28.674818299987233,
+              "total_ms": 16633.849950997956
+            }
+          ],
+          "p95_ms": 27.59397629999966,
+          "total_s": 16.386808803998974,
+          "settling_rms_um": 1.2994282422356738,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 0.0,
+          "final_rmse_vs_nedo_mm": 0.0,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "robot_ranges": [],
+          "robot_paths": 0,
+          "robot_poses": 0,
+          "unsafe_ranges": [],
+          "archive_positions_sha256": "61c180ca58f54f01cb9e7f2c16de5be333e5bfdaf02ad0e45e38380eb586547b",
+          "archive_replay_free_rmse_mm": 17.20007136464119,
+          "archive_replay_peak_vertex_mm": 158.95918011665344
+        },
+        "vbd": {
+          "label": "VBD",
+          "positions_sha256": "4f26e62b2e822df1d67e21a0e9763aa8556269fe3af82deda8f249ea342db7f6",
+          "timing_runs": [
+            {
+              "p95_ms": 21.133731399993387,
+              "total_ms": 12670.361338997509
+            },
+            {
+              "p95_ms": 13.601409599988294,
+              "total_ms": 11724.377934000699
+            },
+            {
+              "p95_ms": 20.849390750032622,
+              "total_ms": 12597.44311800216
+            }
+          ],
+          "p95_ms": 20.849390750032622,
+          "total_s": 12.59744311800216,
+          "settling_rms_um": 3.12286652711222,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 86.04811877012253,
+          "final_rmse_vs_nedo_mm": 96.9773456454277,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "robot_ranges": [],
+          "robot_paths": 0,
+          "robot_poses": 0,
+          "unsafe_ranges": []
+        },
+        "student": {
+          "label": "LiNE",
+          "positions_sha256": "e29f48c3f8d699e804038b9b365829e5ed56591c3692cd8deb52fb8ddcc36d60",
+          "timing_runs": [
+            {
+              "p95_ms": 13.090230499994957,
+              "total_ms": 9048.321712002577
+            },
+            {
+              "p95_ms": 12.636419800020336,
+              "total_ms": 8882.679551999787
+            },
+            {
+              "p95_ms": 9.874961849993724,
+              "total_ms": 8430.186431001744
+            }
+          ],
+          "p95_ms": 12.636419800020336,
+          "total_s": 8.882679551999788,
+          "settling_rms_um": 0.5851355344255829,
+          "peak_grasp_error_mm": 0.0,
+          "free_rmse_vs_nedo_mm": 83.58336985111237,
+          "final_rmse_vs_nedo_mm": 96.82228416204453,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "robot_ranges": [],
+          "robot_paths": 0,
+          "robot_poses": 0,
+          "unsafe_ranges": [],
+          "archive_positions_sha256": "e29f48c3f8d699e804038b9b365829e5ed56591c3692cd8deb52fb8ddcc36d60",
+          "archive_replay_free_rmse_mm": 0.0,
+          "archive_replay_peak_vertex_mm": 0.0
+        }
+      },
+      "line_p95_reduction_pct": {
+        "teacher10": 54.20587572215718,
+        "vbd": 39.391899017478174
+      }
+    },
+    "robot-skirt": {
+      "vertices": 735,
+      "physics_steps": 1200,
+      "mesh_sha256": "48d15d8f1bd10dcfb38ff3147a2ba59ae22eea721f01c158bcc72615a2750b1e",
+      "control_sha256": "c43b940c42dc61fee9c4f970d9e51d7b853c89b78c1024246c37efa84964ade8",
+      "colliders_sha256": "0d0a2bcdb3309fd5b86427593ae7c245c3178edc6a224b75cab45dccea740099",
+      "settling_window_s": [
+        1.85,
+        3.98
+      ],
+      "methods": {
+        "teacher10": {
+          "label": "NeDO",
+          "positions_sha256": "a853e3f70d3e5015595edda32f683ec67623075b6af1dd048e47586e836b40ea",
+          "timing_runs": [
+            {
+              "p95_ms": 30.241789599944006,
+              "total_ms": 21351.818197000397
+            },
+            {
+              "p95_ms": 30.07023669999284,
+              "total_ms": 21124.46302399974
+            },
+            {
+              "p95_ms": 29.94967259997452,
+              "total_ms": 21047.80285999982
+            }
+          ],
+          "p95_ms": 30.07023669999284,
+          "total_s": 21.124463023999738,
+          "settling_rms_um": 70.91491095152503,
+          "peak_grasp_error_mm": 1.6525734966476644e-05,
+          "free_rmse_vs_nedo_mm": 0.0,
+          "final_rmse_vs_nedo_mm": 0.0,
+          "safe_path_pct": 10.33333333333334,
+          "unsafe_poses": 1049,
+          "unsafe_paths": 1076,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "robot_ranges": [
+            [
+              95,
+              97
+            ],
+            [
+              106,
+              109
+            ],
+            [
+              113,
+              116
+            ],
+            [
+              121,
+              123
+            ],
+            [
+              126,
+              129
+            ],
+            [
+              131,
+              139
+            ],
+            [
+              140,
+              149
+            ],
+            [
+              150,
+              153
+            ],
+            [
+              155,
+              158
+            ],
+            [
+              159,
+              178
+            ],
+            [
+              179,
+              1200
+            ]
+          ],
+          "robot_paths": 1076,
+          "robot_poses": 1049,
+          "unsafe_ranges": [
+            [
+              95,
+              97
+            ],
+            [
+              106,
+              109
+            ],
+            [
+              113,
+              116
+            ],
+            [
+              121,
+              123
+            ],
+            [
+              126,
+              129
+            ],
+            [
+              131,
+              139
+            ],
+            [
+              140,
+              149
+            ],
+            [
+              150,
+              153
+            ],
+            [
+              155,
+              158
+            ],
+            [
+              159,
+              178
+            ],
+            [
+              179,
+              1200
+            ]
+          ],
+          "archive_positions_sha256": "9d6c0961a25b3629cbd13bc85f358cdd737ea4f989ccc280fbd4ada72923f0dc",
+          "archive_replay_free_rmse_mm": 13.582881540060043,
+          "archive_replay_peak_vertex_mm": 121.52516841888428
+        },
+        "vbd": {
+          "label": "VBD",
+          "positions_sha256": "670efe795c82d165502174da6c39c95d7ca23853eac439fdc5af172afc4de64d",
+          "timing_runs": [
+            {
+              "p95_ms": 25.898301399945463,
+              "total_ms": 21502.384214003087
+            },
+            {
+              "p95_ms": 31.8389969500231,
+              "total_ms": 22938.148316000705
+            },
+            {
+              "p95_ms": 27.556549100029283,
+              "total_ms": 22531.569837998974
+            }
+          ],
+          "p95_ms": 27.556549100029283,
+          "total_s": 22.531569837998973,
+          "settling_rms_um": 627.2226724803725,
+          "peak_grasp_error_mm": 1.6525734966476644e-05,
+          "free_rmse_vs_nedo_mm": 72.13921844959259,
+          "final_rmse_vs_nedo_mm": 53.626224398612976,
+          "safe_path_pct": 11.250000000000004,
+          "unsafe_poses": 1022,
+          "unsafe_paths": 1065,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "robot_ranges": [
+            [
+              110,
+              112
+            ],
+            [
+              118,
+              130
+            ],
+            [
+              132,
+              144
+            ],
+            [
+              145,
+              312
+            ],
+            [
+              314,
+              316
+            ],
+            [
+              317,
+              319
+            ],
+            [
+              320,
+              341
+            ],
+            [
+              342,
+              344
+            ],
+            [
+              345,
+              372
+            ],
+            [
+              373,
+              385
+            ],
+            [
+              386,
+              389
+            ],
+            [
+              390,
+              393
+            ],
+            [
+              394,
+              404
+            ],
+            [
+              405,
+              411
+            ],
+            [
+              412,
+              414
+            ],
+            [
+              415,
+              417
+            ],
+            [
+              418,
+              426
+            ],
+            [
+              427,
+              429
+            ],
+            [
+              430,
+              1200
+            ]
+          ],
+          "robot_paths": 1065,
+          "robot_poses": 1022,
+          "unsafe_ranges": [
+            [
+              110,
+              112
+            ],
+            [
+              118,
+              130
+            ],
+            [
+              132,
+              144
+            ],
+            [
+              145,
+              312
+            ],
+            [
+              314,
+              316
+            ],
+            [
+              317,
+              319
+            ],
+            [
+              320,
+              341
+            ],
+            [
+              342,
+              344
+            ],
+            [
+              345,
+              372
+            ],
+            [
+              373,
+              385
+            ],
+            [
+              386,
+              389
+            ],
+            [
+              390,
+              393
+            ],
+            [
+              394,
+              404
+            ],
+            [
+              405,
+              411
+            ],
+            [
+              412,
+              414
+            ],
+            [
+              415,
+              417
+            ],
+            [
+              418,
+              426
+            ],
+            [
+              427,
+              429
+            ],
+            [
+              430,
+              1200
+            ]
+          ]
+        },
+        "student": {
+          "label": "LiNE",
+          "positions_sha256": "011ed5bc5b5cc3ca6f1f34c69164f34c9c32a7047e53108d7f2f2f0ae967e1e3",
+          "timing_runs": [
+            {
+              "p95_ms": 15.295579149915266,
+              "total_ms": 11985.663295002156
+            },
+            {
+              "p95_ms": 20.236951450010565,
+              "total_ms": 12941.1757609995
+            },
+            {
+              "p95_ms": 18.43003795001435,
+              "total_ms": 12114.9479290018
+            }
+          ],
+          "p95_ms": 18.43003795001435,
+          "total_s": 12.1149479290018,
+          "settling_rms_um": 65.0517935843927,
+          "peak_grasp_error_mm": 1.6525734966476644e-05,
+          "free_rmse_vs_nedo_mm": 41.95712506771088,
+          "final_rmse_vs_nedo_mm": 39.12662714719772,
+          "safe_path_pct": 16.75,
+          "unsafe_poses": 906,
+          "unsafe_paths": 999,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "robot_ranges": [
+            [
+              117,
+              119
+            ],
+            [
+              124,
+              129
+            ],
+            [
+              131,
+              134
+            ],
+            [
+              137,
+              141
+            ],
+            [
+              143,
+              147
+            ],
+            [
+              150,
+              154
+            ],
+            [
+              155,
+              226
+            ],
+            [
+              227,
+              239
+            ],
+            [
+              242,
+              252
+            ],
+            [
+              253,
+              257
+            ],
+            [
+              258,
+              276
+            ],
+            [
+              277,
+              288
+            ],
+            [
+              290,
+              304
+            ],
+            [
+              306,
+              315
+            ],
+            [
+              316,
+              321
+            ],
+            [
+              324,
+              329
+            ],
+            [
+              330,
+              341
+            ],
+            [
+              342,
+              347
+            ],
+            [
+              348,
+              363
+            ],
+            [
+              364,
+              369
+            ],
+            [
+              372,
+              378
+            ],
+            [
+              380,
+              386
+            ],
+            [
+              389,
+              393
+            ],
+            [
+              394,
+              399
+            ],
+            [
+              402,
+              407
+            ],
+            [
+              410,
+              708
+            ],
+            [
+              710,
+              796
+            ],
+            [
+              797,
+              820
+            ],
+            [
+              821,
+              832
+            ],
+            [
+              834,
+              849
+            ],
+            [
+              851,
+              855
+            ],
+            [
+              856,
+              879
+            ],
+            [
+              880,
+              886
+            ],
+            [
+              888,
+              893
+            ],
+            [
+              894,
+              898
+            ],
+            [
+              899,
+              906
+            ],
+            [
+              907,
+              913
+            ],
+            [
+              914,
+              925
+            ],
+            [
+              928,
+              932
+            ],
+            [
+              934,
+              939
+            ],
+            [
+              940,
+              949
+            ],
+            [
+              952,
+              956
+            ],
+            [
+              957,
+              971
+            ],
+            [
+              972,
+              978
+            ],
+            [
+              979,
+              993
+            ],
+            [
+              994,
+              1049
+            ],
+            [
+              1051,
+              1068
+            ],
+            [
+              1069,
+              1171
+            ],
+            [
+              1173,
+              1200
+            ]
+          ],
+          "robot_paths": 999,
+          "robot_poses": 906,
+          "unsafe_ranges": [
+            [
+              117,
+              119
+            ],
+            [
+              124,
+              129
+            ],
+            [
+              131,
+              134
+            ],
+            [
+              137,
+              141
+            ],
+            [
+              143,
+              147
+            ],
+            [
+              150,
+              154
+            ],
+            [
+              155,
+              226
+            ],
+            [
+              227,
+              239
+            ],
+            [
+              242,
+              252
+            ],
+            [
+              253,
+              257
+            ],
+            [
+              258,
+              276
+            ],
+            [
+              277,
+              288
+            ],
+            [
+              290,
+              304
+            ],
+            [
+              306,
+              315
+            ],
+            [
+              316,
+              321
+            ],
+            [
+              324,
+              329
+            ],
+            [
+              330,
+              341
+            ],
+            [
+              342,
+              347
+            ],
+            [
+              348,
+              363
+            ],
+            [
+              364,
+              369
+            ],
+            [
+              372,
+              378
+            ],
+            [
+              380,
+              386
+            ],
+            [
+              389,
+              393
+            ],
+            [
+              394,
+              399
+            ],
+            [
+              402,
+              407
+            ],
+            [
+              410,
+              708
+            ],
+            [
+              710,
+              796
+            ],
+            [
+              797,
+              820
+            ],
+            [
+              821,
+              832
+            ],
+            [
+              834,
+              849
+            ],
+            [
+              851,
+              855
+            ],
+            [
+              856,
+              879
+            ],
+            [
+              880,
+              886
+            ],
+            [
+              888,
+              893
+            ],
+            [
+              894,
+              898
+            ],
+            [
+              899,
+              906
+            ],
+            [
+              907,
+              913
+            ],
+            [
+              914,
+              925
+            ],
+            [
+              928,
+              932
+            ],
+            [
+              934,
+              939
+            ],
+            [
+              940,
+              949
+            ],
+            [
+              952,
+              956
+            ],
+            [
+              957,
+              971
+            ],
+            [
+              972,
+              978
+            ],
+            [
+              979,
+              993
+            ],
+            [
+              994,
+              1049
+            ],
+            [
+              1051,
+              1068
+            ],
+            [
+              1069,
+              1171
+            ],
+            [
+              1173,
+              1200
+            ]
+          ],
+          "archive_positions_sha256": "011ed5bc5b5cc3ca6f1f34c69164f34c9c32a7047e53108d7f2f2f0ae967e1e3",
+          "archive_replay_free_rmse_mm": 0.0,
+          "archive_replay_peak_vertex_mm": 0.0
+        }
+      },
+      "line_p95_reduction_pct": {
+        "teacher10": 38.71003366588486,
+        "vbd": 33.11920921914434
+      }
+    },
+    "robot-square": {
+      "vertices": 1089,
+      "physics_steps": 1800,
+      "mesh_sha256": "712a6748899c97c0b0af2b79fff7a6152cfd2d4aa628d842b5a670246f795194",
+      "control_sha256": "e65f17f646073b8db7ee55634cd6935e20b70e67d9eeb75f40626dcf51655420",
+      "colliders_sha256": "0f9a601c954dfb0a220f87fcc9866d067b5e2205dbece3d5ddaff1eda2f79485",
+      "settling_window_s": [
+        5.47,
+        5.98
+      ],
+      "methods": {
+        "teacher10": {
+          "label": "NeDO",
+          "positions_sha256": "40300caa8cfe6c1910b8dd664fe7bda65e513ca7a1d92a9ae477e11947eb82ea",
+          "timing_runs": [
+            {
+              "p95_ms": 27.73383954996688,
+              "total_ms": 31702.20870300025
+            },
+            {
+              "p95_ms": 29.430029450034567,
+              "total_ms": 31781.55845899869
+            },
+            {
+              "p95_ms": 27.831084049986988,
+              "total_ms": 31796.94411500117
+            }
+          ],
+          "p95_ms": 27.831084049986988,
+          "total_s": 31.781558458998692,
+          "settling_rms_um": 1384.4271943516787,
+          "peak_grasp_error_mm": 0.003539839939583933,
+          "free_rmse_vs_nedo_mm": 0.0,
+          "final_rmse_vs_nedo_mm": 0.0,
+          "safe_path_pct": 24.555555555555554,
+          "unsafe_poses": 1340,
+          "self_poses": 0,
+          "robot_poses": 1340,
+          "unsafe_paths": 1358,
+          "unsafe_ranges": [
+            [
+              0,
+              375
+            ],
+            [
+              379,
+              386
+            ],
+            [
+              387,
+              681
+            ],
+            [
+              993,
+              996
+            ],
+            [
+              1014,
+              1018
+            ],
+            [
+              1021,
+              1023
+            ],
+            [
+              1036,
+              1700
+            ],
+            [
+              1701,
+              1704
+            ],
+            [
+              1713,
+              1715
+            ],
+            [
+              1719,
+              1720
+            ],
+            [
+              1727,
+              1730
+            ]
+          ],
+          "self_paths": 47,
+          "robot_paths": 1349,
+          "self_ranges": [
+            [
+              1282,
+              1284
+            ],
+            [
+              1288,
+              1290
+            ],
+            [
+              1317,
+              1319
+            ],
+            [
+              1415,
+              1419
+            ],
+            [
+              1423,
+              1425
+            ],
+            [
+              1443,
+              1444
+            ],
+            [
+              1460,
+              1461
+            ],
+            [
+              1464,
+              1465
+            ],
+            [
+              1499,
+              1500
+            ],
+            [
+              1502,
+              1503
+            ],
+            [
+              1542,
+              1543
+            ],
+            [
+              1552,
+              1553
+            ],
+            [
+              1576,
+              1577
+            ],
+            [
+              1582,
+              1584
+            ],
+            [
+              1597,
+              1599
+            ],
+            [
+              1600,
+              1603
+            ],
+            [
+              1613,
+              1614
+            ],
+            [
+              1622,
+              1624
+            ],
+            [
+              1637,
+              1638
+            ],
+            [
+              1651,
+              1652
+            ],
+            [
+              1671,
+              1672
+            ],
+            [
+              1675,
+              1676
+            ],
+            [
+              1681,
+              1682
+            ],
+            [
+              1683,
+              1684
+            ],
+            [
+              1686,
+              1687
+            ],
+            [
+              1696,
+              1697
+            ],
+            [
+              1701,
+              1704
+            ],
+            [
+              1713,
+              1715
+            ],
+            [
+              1719,
+              1720
+            ],
+            [
+              1727,
+              1730
+            ]
+          ],
+          "robot_ranges": [
+            [
+              0,
+              375
+            ],
+            [
+              379,
+              386
+            ],
+            [
+              387,
+              681
+            ],
+            [
+              993,
+              996
+            ],
+            [
+              1014,
+              1018
+            ],
+            [
+              1021,
+              1023
+            ],
+            [
+              1036,
+              1700
+            ]
+          ],
+          "four_layers": 46
+        },
+        "vbd": {
+          "label": "VBD",
+          "positions_sha256": "150ea605e912449f7b8f04789d5d521ff1d4059775552f7a6117da803ac4c3f7",
+          "timing_runs": [
+            {
+              "p95_ms": 24.597683299998604,
+              "total_ms": 29895.25304900121
+            },
+            {
+              "p95_ms": 25.428710349996205,
+              "total_ms": 30235.15771999905
+            },
+            {
+              "p95_ms": 22.252568299961695,
+              "total_ms": 28837.37262200009
+            }
+          ],
+          "p95_ms": 24.597683299998604,
+          "total_s": 29.89525304900121,
+          "settling_rms_um": 1346.2449254028072,
+          "peak_grasp_error_mm": 0.32636222597748565,
+          "free_rmse_vs_nedo_mm": 23.482751101255417,
+          "final_rmse_vs_nedo_mm": 34.851107746362686,
+          "safe_path_pct": 23.111111111111114,
+          "unsafe_poses": 1377,
+          "self_poses": 0,
+          "robot_poses": 1377,
+          "unsafe_paths": 1384,
+          "unsafe_ranges": [
+            [
+              0,
+              690
+            ],
+            [
+              993,
+              996
+            ],
+            [
+              1014,
+              1018
+            ],
+            [
+              1025,
+              1027
+            ],
+            [
+              1028,
+              1034
+            ],
+            [
+              1036,
+              1715
+            ]
+          ],
+          "self_paths": 30,
+          "robot_paths": 1382,
+          "self_ranges": [
+            [
+              1238,
+              1239
+            ],
+            [
+              1242,
+              1243
+            ],
+            [
+              1247,
+              1248
+            ],
+            [
+              1263,
+              1264
+            ],
+            [
+              1267,
+              1268
+            ],
+            [
+              1285,
+              1286
+            ],
+            [
+              1287,
+              1288
+            ],
+            [
+              1385,
+              1388
+            ],
+            [
+              1402,
+              1403
+            ],
+            [
+              1406,
+              1407
+            ],
+            [
+              1425,
+              1426
+            ],
+            [
+              1428,
+              1429
+            ],
+            [
+              1492,
+              1494
+            ],
+            [
+              1500,
+              1502
+            ],
+            [
+              1503,
+              1504
+            ],
+            [
+              1505,
+              1506
+            ],
+            [
+              1508,
+              1510
+            ],
+            [
+              1523,
+              1524
+            ],
+            [
+              1609,
+              1610
+            ],
+            [
+              1612,
+              1613
+            ],
+            [
+              1658,
+              1659
+            ],
+            [
+              1663,
+              1664
+            ],
+            [
+              1709,
+              1710
+            ],
+            [
+              1713,
+              1715
+            ]
+          ],
+          "robot_ranges": [
+            [
+              0,
+              690
+            ],
+            [
+              993,
+              996
+            ],
+            [
+              1014,
+              1018
+            ],
+            [
+              1025,
+              1027
+            ],
+            [
+              1028,
+              1034
+            ],
+            [
+              1036,
+              1713
+            ]
+          ],
+          "four_layers": 49
+        },
+        "student": {
+          "label": "LiNE",
+          "positions_sha256": "d2a5e957e270e71812872fb6685a316b62e3199e0f54538cebb5087fcea144e3",
+          "timing_runs": [
+            {
+              "p95_ms": 13.98711914999637,
+              "total_ms": 19467.524150999678
+            },
+            {
+              "p95_ms": 16.06368275001557,
+              "total_ms": 19406.018027000868
+            },
+            {
+              "p95_ms": 15.823677400013024,
+              "total_ms": 19430.70564000061
+            }
+          ],
+          "p95_ms": 15.823677400013024,
+          "total_s": 19.43070564000061,
+          "settling_rms_um": 765.6067044589206,
+          "peak_grasp_error_mm": 0.003539839939583933,
+          "free_rmse_vs_nedo_mm": 22.266102954745293,
+          "final_rmse_vs_nedo_mm": 35.01090407371521,
+          "safe_path_pct": 19.166666666666664,
+          "unsafe_poses": 1452,
+          "self_poses": 674,
+          "robot_poses": 1339,
+          "unsafe_paths": 1455,
+          "unsafe_ranges": [
+            [
+              0,
+              681
+            ],
+            [
+              940,
+              942
+            ],
+            [
+              1014,
+              1018
+            ],
+            [
+              1030,
+              1033
+            ],
+            [
+              1035,
+              1800
+            ]
+          ],
+          "self_paths": 675,
+          "robot_paths": 1344,
+          "self_ranges": [
+            [
+              562,
+              651
+            ],
+            [
+              1214,
+              1800
+            ]
+          ],
+          "robot_ranges": [
+            [
+              0,
+              681
+            ],
+            [
+              940,
+              942
+            ],
+            [
+              1014,
+              1018
+            ],
+            [
+              1030,
+              1033
+            ],
+            [
+              1035,
+              1688
+            ],
+            [
+              1689,
+              1690
+            ]
+          ],
+          "four_layers": 45
+        }
+      },
+      "line_p95_reduction_pct": {
+        "teacher10": 43.14386974078208,
+        "vbd": 35.67004987004642
+      }
+    },
+    "robot-tshirt-neck-lift": {
+      "vertices": 750,
+      "physics_steps": 990,
+      "mesh_sha256": "782123bd2dfbcf149b3d470462c2039e6f1d59249473136bd2de456a64c1948c",
+      "control_sha256": "1e0a17bab3b2265c5eee346dff86b54fcb115e92750f1eba508ba999826d9f8a",
+      "colliders_sha256": "6a3f9468de70d72b9f7ea86813a82f1dca28a97291d2f677ee3564177e564784",
+      "settling_window_s": [
+        2.0999999999999996,
+        3.28
+      ],
+      "methods": {
+        "teacher10": {
+          "label": "NeDO",
+          "positions_sha256": "00fb49d644cfbec9a6dd039eb26bc8aa124fa8d50fc0a2e3451fcecc894de99b",
+          "timing_runs": [
+            {
+              "p95_ms": 22.144911249972658,
+              "total_ms": 16057.524500999649
+            },
+            {
+              "p95_ms": 27.9001445000631,
+              "total_ms": 16482.936479995944
+            },
+            {
+              "p95_ms": 21.89067220006107,
+              "total_ms": 15982.219307999003
+            }
+          ],
+          "p95_ms": 22.144911249972658,
+          "total_s": 16.057524500999648,
+          "settling_rms_um": 3.409023750813286,
+          "peak_grasp_error_mm": 0.0028923016764168977,
+          "free_rmse_vs_nedo_mm": 0.0,
+          "final_rmse_vs_nedo_mm": 0.0,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "robot_ranges": [],
+          "robot_paths": 0,
+          "robot_poses": 0,
+          "worktop_ranges": [],
+          "worktop_paths": 0,
+          "worktop_poses": 0,
+          "unsafe_ranges": [],
+          "archive_positions_sha256": "96742255ad2866af180349b57a6e39bb803f7e3fb95482611d22b2212d3fa413",
+          "archive_replay_free_rmse_mm": 19.405154511332512,
+          "archive_replay_peak_vertex_mm": 53.03632840514183
+        },
+        "vbd": {
+          "label": "VBD",
+          "positions_sha256": "886f7ee055dde0b32b6e34b946177bfae3a0ca2abd532c48a69a473c1b3127ed",
+          "timing_runs": [
+            {
+              "p95_ms": 22.763988799840714,
+              "total_ms": 15879.606028993976
+            },
+            {
+              "p95_ms": 30.48504149999188,
+              "total_ms": 16748.735891003205
+            },
+            {
+              "p95_ms": 21.325600600016507,
+              "total_ms": 15816.318234003802
+            }
+          ],
+          "p95_ms": 22.763988799840714,
+          "total_s": 15.879606028993976,
+          "settling_rms_um": 1155.2093878469734,
+          "peak_grasp_error_mm": 0.0028923016764168977,
+          "free_rmse_vs_nedo_mm": 194.2102313041687,
+          "final_rmse_vs_nedo_mm": 232.66465961933136,
+          "safe_path_pct": 78.28282828282829,
+          "unsafe_poses": 196,
+          "unsafe_paths": 215,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "robot_ranges": [
+            [
+              19,
+              21
+            ],
+            [
+              373,
+              434
+            ],
+            [
+              436,
+              438
+            ],
+            [
+              450,
+              451
+            ],
+            [
+              488,
+              598
+            ],
+            [
+              836,
+              838
+            ],
+            [
+              857,
+              859
+            ],
+            [
+              860,
+              862
+            ],
+            [
+              914,
+              916
+            ],
+            [
+              921,
+              923
+            ],
+            [
+              931,
+              933
+            ],
+            [
+              938,
+              940
+            ],
+            [
+              949,
+              951
+            ]
+          ],
+          "robot_paths": 192,
+          "robot_poses": 177,
+          "worktop_ranges": [
+            [
+              5,
+              15
+            ],
+            [
+              526,
+              528
+            ],
+            [
+              664,
+              670
+            ],
+            [
+              810,
+              814
+            ],
+            [
+              854,
+              857
+            ]
+          ],
+          "worktop_paths": 25,
+          "worktop_poses": 20,
+          "unsafe_ranges": [
+            [
+              5,
+              15
+            ],
+            [
+              19,
+              21
+            ],
+            [
+              373,
+              434
+            ],
+            [
+              436,
+              438
+            ],
+            [
+              450,
+              451
+            ],
+            [
+              488,
+              598
+            ],
+            [
+              664,
+              670
+            ],
+            [
+              810,
+              814
+            ],
+            [
+              836,
+              838
+            ],
+            [
+              854,
+              859
+            ],
+            [
+              860,
+              862
+            ],
+            [
+              914,
+              916
+            ],
+            [
+              921,
+              923
+            ],
+            [
+              931,
+              933
+            ],
+            [
+              938,
+              940
+            ],
+            [
+              949,
+              951
+            ]
+          ]
+        },
+        "student": {
+          "label": "LiNE",
+          "positions_sha256": "12609717261584a1e0ac2deb1b3e9f64b1a060511fa95c66f0b764f0920e10ac",
+          "timing_runs": [
+            {
+              "p95_ms": 17.57990140011998,
+              "total_ms": 9729.05885100272
+            },
+            {
+              "p95_ms": 12.936957349938888,
+              "total_ms": 9600.962266000352
+            },
+            {
+              "p95_ms": 16.475602599928152,
+              "total_ms": 9327.167410001493
+            }
+          ],
+          "p95_ms": 16.475602599928152,
+          "total_s": 9.600962266000352,
+          "settling_rms_um": 7.544918644945808,
+          "peak_grasp_error_mm": 0.0028923016764168977,
+          "free_rmse_vs_nedo_mm": 24.19097349047661,
+          "final_rmse_vs_nedo_mm": 23.77927117049694,
+          "safe_path_pct": 100.0,
+          "unsafe_poses": 0,
+          "unsafe_paths": 0,
+          "self_ranges": [],
+          "self_paths": 0,
+          "self_poses": 0,
+          "robot_ranges": [],
+          "robot_paths": 0,
+          "robot_poses": 0,
+          "worktop_ranges": [],
+          "worktop_paths": 0,
+          "worktop_poses": 0,
+          "unsafe_ranges": [],
+          "archive_positions_sha256": "12609717261584a1e0ac2deb1b3e9f64b1a060511fa95c66f0b764f0920e10ac",
+          "archive_replay_free_rmse_mm": 0.0,
+          "archive_replay_peak_vertex_mm": 0.0
+        }
+      },
+      "line_p95_reduction_pct": {
+        "teacher10": 25.6009544858822,
+        "vbd": 27.624272069386024
+      }
+    }
+  },
+  "summary": {
+    "teacher10": {
+      "median_scene_p95_ms": 23.65499519999686,
+      "sum_median_total_s": 129.0362466939967,
+      "zero_path_scenes": 7,
+      "zero_pose_and_path_scenes": 7,
+      "unsafe_paths": 2434,
+      "unsafe_poses": 2389,
+      "self_paths": 47,
+      "robot_paths": 2425,
+      "worktop_paths": 0,
+      "median_line_reduction_pct": 45.809678287297615,
+      "line_faster": 9,
+      "line_reduces_at_least_20_pct": 9
+    },
+    "vbd": {
+      "median_scene_p95_ms": 20.065107500016666,
+      "sum_median_total_s": 113.2758063129959,
+      "zero_path_scenes": 6,
+      "zero_pose_and_path_scenes": 6,
+      "unsafe_paths": 2664,
+      "unsafe_poses": 2595,
+      "self_paths": 30,
+      "robot_paths": 2639,
+      "worktop_paths": 25,
+      "median_line_reduction_pct": 33.11920921914434,
+      "line_faster": 9,
+      "line_reduces_at_least_20_pct": 8
+    },
+    "student": {
+      "median_scene_p95_ms": 12.818718000002605,
+      "sum_median_total_s": 71.42708592200374,
+      "zero_path_scenes": 3,
+      "zero_pose_and_path_scenes": 3,
+      "unsafe_paths": 3457,
+      "unsafe_poses": 3361,
+      "self_paths": 1678,
+      "robot_paths": 2343,
+      "worktop_paths": 0
+    }
+  },
+  "total_paths": 8127
+}
