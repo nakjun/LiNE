@@ -6,11 +6,28 @@
 
 [학습 설정](docs/line-training.md) · [검증 기록](docs/line-v0.19b.md) · [결과 CSV](docs/benchmarks/v0.19b-500/results.csv) · [전체 지표 JSON](docs/benchmarks/v0.19b-500/results.json) · [릴리즈 노트](docs/releases.md) · [NeDO 원본](https://github.com/zhojyu/nedo)
 
-![LiNE 시각 초록. 로봇 조작 네 장면과 양팔 접기의 시간별 교차, 최종 49곳의 겹 수를 비교한다.](docs/assets/line-v019b-abstract-ko.png)
+![LiNE 시각 초록. 같은 양팔 접기에서 LiNE, NeDO, VBD의 변형과 4겹 지점, 위험 구간, 스텝 p95를 비교한다.](docs/assets/line-v019b-abstract-ko.png)
 
 [영문 시각 초록](docs/assets/line-v019b-abstract.png) · [논문용 Figure 1 PDF](docs/assets/line-v019b-abstract-figure1.pdf) · [그림 해설과 CVPR 사례 조사](docs/line-visual-abstract.md)
 
-## 주요 결과
+## LiNE vs. NeDO · LiNE vs. VBD
+
+양팔 접기에서 LiNE의 스텝 p95는 **NeDO 대비 43.1%, VBD 대비 35.7%** 낮았다. 최종 4겹 지점은 LiNE 45곳, NeDO 46곳, VBD 49곳이었다.
+
+![동일 시각의 LiNE, NeDO, VBD 양팔 사각 접기와 누적 위험 구간](docs/assets/line-v019b-fold-comparison.gif)
+
+| 솔버 | 반복 / 스텝 | p95 중앙값 (ms) | 3회 범위 (ms) | 4겹 지점 | 자기 / 로봇 위험 구간 | 위험 구간 합집합 |
+|---|---|---:|---:|---:|---:|---:|
+| LiNE | 5 | **15.82** | 13.99–16.06 | 45/49 | 675 / 1,344 | 1,455/1,800 |
+| NeDO | 10 + DAT | **27.83** | 27.73–29.43 | 46/49 | 47 / 1,349 | 1,358/1,800 |
+| VBD | 5 + DAT | **24.60** | 22.25–25.43 | 49/49 | 30 / 1,382 | 1,384/1,800 |
+
+- **양팔 사각 천 접기 한 장면**에서 1,089개 정점, 300 Hz, 동일 그립과 MuJoCo 충돌체를 사용했다. 3회 계측마다 실행 순서를 바꿨다. VBD는 Newton의 정점 해법에 NeDO 접촉 탐색과 DAT를 결합했다.
+- 최종 겹 수와 관통은 각 방법의 첫 번째 별도 재생 기준이다. 두 종류의 교차가 겹친 구간은 합집합에서 한 번만 센다. [측정 조건과 해석](docs/line-visual-abstract.md#양팔-접기-비교) · [3자 비교 원자료](docs/benchmarks/v0.19b-500/fold-comparison.json)
+
+## 기존 보류 9개 장면 · LiNE vs. NeDO
+
+아래는 별도 세션에서 측정한 기존 9개 장면 결과다. VBD를 포함한 위 실험과 계측 시점이 다르다.
 
 - **속도** — 9개 장면 모두 NeDO 10회 + DAT 대비 물리 스텝 p95가 **31.7~53.4%** 줄었다. 장면별 단축률 중앙값은 **37.5%**다.
 - **모델 크기** — 파라미터 **29,142개**로 NeDO 113,574개 대비 **74.3%** 줄었다.
@@ -27,9 +44,7 @@
 
 ![천의 한 점을 잡고 매단 뒤 정지하는 모습](docs/benchmarks/v0.19b-500/evaluation/robot-dangle/gt_pred.gif)
 
-### 양팔 사각 천 접기 · 관통이 남은 사례
-
-![로봇 양팔로 사각 천을 접은 뒤 4겹 형성과 교차를 비교한 결과](docs/benchmarks/v0.19b-500/evaluation/robot-square/gt_pred.gif)
+[양팔 사각 천 접기 · 기존 2자 비교 GIF](docs/benchmarks/v0.19b-500/evaluation/robot-square/gt_pred.gif)
 
 ## 보류 9개 장면 평가
 
