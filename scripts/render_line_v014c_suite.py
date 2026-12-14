@@ -2,11 +2,14 @@
 
 import argparse
 import json
+import zipfile
 from pathlib import Path
 from time import monotonic, sleep
 
 from render_nedo_robot_compact import render as render_robot, write_gif
 from render_public_cloth_comparison import render as render_cloth
+from run_nedo_robot_dangle import SCENE as DANGLE
+from run_nedo_robot_four_layer import OUTPUT as SQUARE
 from run_nedo_robot_skirt import SCENE as SKIRT
 from run_nedo_robot_tshirt import SCENE as TSHIRT
 from run_nedo_robot_tshirt_lift import CASE as TSHIRT_LIFT_CASE, SCENE as TSHIRT_LIFT
@@ -15,6 +18,8 @@ from run_nedo_robot_tshirt_lift import CASE as TSHIRT_LIFT_CASE, SCENE as TSHIRT
 ROBOTS = {"robot-skirt": SKIRT, "robot-tshirt": TSHIRT}
 CASES = tuple(ROBOTS) + ("diagonal_slide", "delayed_twist", "reopen_refold", "diffcloth-flag-cross", "diffcloth-flag-offset")
 ROBOTS[TSHIRT_LIFT_CASE] = TSHIRT_LIFT
+REPEATED = {"robot-dangle": DANGLE, "robot-square": SQUARE}
+ROBOTS.update(REPEATED)
 
 
 def wait_for_audit(path, seconds):
@@ -22,9 +27,14 @@ def wait_for_audit(path, seconds):
     while True:
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
-            if "refinement_ccd" in record["methods"]["student"]:
+            if path.parent.name in REPEATED:
+                if (path.parent / "repeatability.json").is_file() and (path.parent / "rollout.npz").is_file():
+                    with zipfile.ZipFile(path.parent / "rollout.npz") as data:
+                        if "student_positions.npy" in data.namelist():
+                            return
+            elif "refinement_ccd" in record["methods"]["student"]:
                 return
-        except (OSError, ValueError, KeyError):
+        except (OSError, ValueError, KeyError, zipfile.BadZipFile):
             pass
         if monotonic() >= deadline:
             raise RuntimeError(f"Timed out waiting for a five-update audit at {path}")
@@ -34,7 +44,7 @@ def wait_for_audit(path, seconds):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
-    parser.add_argument("--cases", nargs="+", choices=CASES + (TSHIRT_LIFT_CASE,), default=CASES)
+    parser.add_argument("--cases", nargs="+", choices=CASES + (TSHIRT_LIFT_CASE,) + tuple(REPEATED), default=CASES)
     parser.add_argument("--wait", type=int, default=0, help="Seconds to wait per case for persisted audit results")
     parser.add_argument("--label", default="LiNE v0.14C retrained / 5 updates")
     parser.add_argument("--simulation-only", action="store_true", help="Render synchronized physical time without GPU timing")

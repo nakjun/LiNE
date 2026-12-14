@@ -43,7 +43,9 @@ NATIVE_ROBOT_VERSION = "v0.16B"
 REFINEMENT_VERSION = "v0.14C-refinement"
 REFINEMENT_RUN = ROOT / "outputs" / "line-v014c-refinement"
 CURRICULUM_RUNS = {"v0.18": ROOT / "outputs" / "line-v018",
-                   "v0.18B": ROOT / "outputs" / "line-v018b"}
+                   "v0.18B": ROOT / "outputs" / "line-v018b",
+                   "v0.19": ROOT / "outputs" / "line-v019",
+                   "v0.19B": ROOT / "outputs" / "line-v019b"}
 NATIVE_ROBOT_EVALUATION = ROOT / "outputs" / "line-v016b-native-evaluation"
 RETIRED_VERSIONS = {JOINT_VERSION, ROBOT_SCRATCH_VERSION, NATIVE_ROBOT_VERSION}
 LOCAL_TRAINING = {REFINEMENT_VERSION: REFINEMENT_RUN,
@@ -628,7 +630,26 @@ class Handler(BaseHTTPRequestHandler):
                 available.append(NATIVE_ROBOT_VERSION)
             if run not in CURRICULUM_RUNS and not (use_native_robot or use_official or use_robot or use_scratch) and state["report"]:
                 state["report"] = f"/report?run={self.server.run.name}"
+            if run in CURRICULUM_RUNS:
+                selection = read_json(CURRICULUM_RUNS[run] / "selection.json") or {}
+                step = selection.get("step")
+                if isinstance(step, int) and (CURRICULUM_RUNS[run] / f"test-{step}/index.html").is_file():
+                    state["report"] = f"/line-test/{run}/{step}/index.html"
+                    state["phase"] = f"{step}스텝 선택 · 보류 평가 완료"
             return self.response(200, state | {"available": available})
+        if path.startswith("/line-test/"):
+            match = re.fullmatch(r"/line-test/([\w.]+)/([1-9]\d{0,5})/(.+)", path)
+            if match and match[1] in CURRICULUM_RUNS:
+                folder = CURRICULUM_RUNS[match[1]] / f"test-{match[2]}"
+                name = match[3]
+                mime = {"index.html": "text/html; charset=utf-8", "report.js": "text/javascript; charset=utf-8",
+                        "report.css": "text/css; charset=utf-8", "results.csv": "text/csv; charset=utf-8",
+                        "results.json": "application/json", "p95.png": "image/png", "unsafe.png": "image/png"}.get(name)
+                if re.fullmatch(r"(suite|evaluation)/[a-z0-9_-]+/gt_pred\.gif", name):
+                    mime = "image/gif"
+                if mime and (folder / name).is_file() and (folder / name).resolve().is_relative_to(folder.resolve()):
+                    return self.send_body(200, (folder / name).read_bytes(), mime)
+            return self.response(404, {"error": "평가 자료를 찾을 수 없습니다."})
         if path == "/api/chat":
             data = self.server.bridge.snapshot()
             return self.response(200, data | {"token": self.server.token})
@@ -642,12 +663,18 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/line-preview":
             step = query.get("step", [""])[0]
             scene = query.get("scene", [""])[0]
-            if re.fullmatch(r"[1-9][0-9]{0,5}", step) and scene in ("hang-release", "handoff", "sequential-fold"):
+            if re.fullmatch(r"[1-9][0-9]{0,5}", step) and scene in ("hang-release", "handoff", "sequential-fold","right-edge","table-fold-v2"):
                 preview_run = query.get("run", ["v0.18"])[0]
                 if preview_run not in CURRICULUM_RUNS:
                     return self.response(404, {"error": "Unknown preview run"})
                 folder = CURRICULUM_RUNS[preview_run] / "previews" / step.zfill(6)
                 ready = read_json(folder / "ready.json") or {}
+                if scene=="right-edge":
+                    root = CURRICULUM_RUNS[preview_run] / "right-edge"
+                    folder = root / step.zfill(6)
+                    ready = read_json(folder / "comparison.json") or {}
+                    if not ready:
+                        ready = read_json(root / "latest.json") or {}
                 gif = folder / f"{scene}.gif"
                 if ready.get("step") == int(step) and gif.is_file():
                     return self.send_body(200, gif.read_bytes(), "image/gif")

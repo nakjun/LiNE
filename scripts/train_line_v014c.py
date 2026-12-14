@@ -206,7 +206,8 @@ def differentiable_window(episode, model, start, horizon, with_contacts, perturb
                           robot_proposal_weight=0., target_valid=None, self_proposal_weight=0.,
                           mask_inactive_contacts=False, contact_metrics=None, self_contact_objectives=None,
                           isolate_contact_queries=False, activation_checkpointing=False,
-                          balanced_objective=None, objective_metrics=None, roll_in_from=None):
+                          balanced_objective=None, objective_metrics=None, roll_in_from=None,
+                          table_weight=0., finger_weight=0., response=None):
     from nedo.state import History, State
     from nedo_compact import lift_step_scale
     from math import log
@@ -252,6 +253,8 @@ def differentiable_window(episode, model, start, horizon, with_contacts, perturb
         masses = solver.model.vertex_mass
         mass_fractions = masses / masses.sum()
         gravity_step = pos.new_tensor([0., -solver.model.config.gravity * dt ** 2, 0.])
+        if hasattr(solver,'external_step'):
+            gravity_step = gravity_step + solver.external_step
     minimum_scale = log(model.minimum_step_m) if getattr(model, "minimum_step_m", 0.) else None
     for frame, control in enumerate(sim.controls[start:start + horizon], start + 1):
         fixed, command = configure_step(solver, control)
@@ -413,6 +416,33 @@ def differentiable_window(episode, model, start, horizon, with_contacts, perturb
                 objective_metrics[-1]["flight_frames"] = int(isolated)
             if free_flight_frames is not None:
                 free_flight_frames.append(isolated)
+            if response and hasattr(solver,'external_step'):
+                # Use a detached initial velocity so the gradient cannot suppress prior motion.
+                residual = ((candidate-pos-damped_dt*vel.detach()-gravity_step)*mass_fractions[:,None]).sum(0)
+                force = response['force']*isolated*torch.nn.functional.smooth_l1_loss(
+                    residual/.00005, torch.zeros_like(residual), reduction='sum')
+                term = term + force
+                if objective_metrics is not None:
+                    objective_metrics[-1]['force'] = float(force.detach())
+        if response:
+            from line_v019b import response_terms
+            extra = response_terms(pos,candidate,free,edges,lengths,rest_lengths,
+                targets, target_valid, frame, response)
+            term = term + sum(extra.values())
+            if objective_metrics is not None:
+                objective_metrics[-1].update({k:float(v.detach()) for k,v in extra.items()})
+        if table_weight and hasattr(sim,'table_test'):
+            from line_v019_loss import tabletop_loss
+            support = table_weight*tabletop_loss(sim,pos,candidate,vel,dt)
+            term = term + support
+            if objective_metrics is not None:
+                objective_metrics[-1]['table'] = float(support.detach())
+        if finger_weight and hasattr(sim,'finger_ids'):
+            from line_v019_loss import finger_loss
+            pad = finger_weight*finger_loss(sim,pos,candidate,free)
+            term = term + pad
+            if objective_metrics is not None:
+                objective_metrics[-1]['finger'] = float(pad.detach())
         terms.append(term)
         losses.append(physical.detach())
         previous_velocity = vel

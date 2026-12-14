@@ -4,6 +4,10 @@
 
 ## 버전별 변경
 
+- **v0.19B · 2026-12-14** — v0.19 250회에서 분기해 이동량, 과변형, 외력 반응 손실을 추가했다. 추가 500회 모델로 9개 장면에서 p95를 31.7~53.4% 줄였다. 저장 자세와 내부 경로까지 무관통인 장면은 2개다. [학습 설정](line-training.md) · [비교와 한계](line-v0.19b.md) · [9개 장면 결과](benchmarks/v0.19b-500/results.csv) · [워크플로우](assets/line-v019b-workflow.svg)
+- **v0.19** — 결정론적 v0.14C에서 작업대 접촉과 손가락 경로를 학습하고 우측 끝 탐색을 별도 시연으로 분리했다. [설정과 진단](line-v0.19.md)
+- **이전 대표 모델 v0.14C** — [학습 설정](line-v0.14c-training.md) · [9개 장면](line-v0.14c-full-suite.md) · [기존 지표](benchmarks/line-v0.14c-current.json) · [티셔츠](assets/v0.14c-tshirt-neck-lift.gif) · [매달기](assets/v0.14c-stability-robot-dangle.gif) · [깃발](assets/v0.14c-suite-diffcloth-flag-offset.gif)
+
 - **v0.18B · 장기 예측 오차 개선 학습** — v0.18의 13,000회 가중치에서 추가 37,000회를 시작했다. 모델이 먼저 예측한 구간에서 이어 학습하고 자유 정점 중심 위치 손실과 재집기 거리 검사를 추가했다. [설정 및 검증 한계](line-v0.18b.md)
 
 - **v0.18 · 대시보드 GIF** — Newton VBD·LiNE v0.14C·v0.18의 조작 3장면을 같은 시간축으로 연결했다. GIF와 검증 표의 시점을 구분해 표시하고, 정기 검증 후 영상을 자동 갱신한다. [미리보기와 복구 기록](line-v0.18.md#대시보드-조작-장면--2026-12-13)

@@ -35,11 +35,21 @@ def curriculum_state(run, read_json, tail, version='v0.17'):
         if item and item.get('cases'):
             history.append(item)
     baseline = read_json(run / 'validation/baseline/summary.json') or {}
+    probe = None
+    if version=='v0.19B':
+        initial = read_json(run/'force-check/initial.json')
+        for row in reversed(history):
+            now = read_json(run/'force-check'/f"step-{row['step']:06d}.json")
+            if initial and now and now.get('sha256')==row['checkpoint_sha256']:
+                probe = dict(step=row['step'],initial=initial['mean_rmse_mm'],current=now['mean_rmse_mm'])
+                break
     return {"version": version, "phase": f"{stage}/3단계 · {phases.get(status.get('phase'), '준비 중')}",
             "errors": [status["error"]] if status.get("error") else [], "report": f"/report?run={version}",
             "log": status.get("activity", []), "scenes": [], "rmse": None, "refinement": None,
             "curriculum": {"stages": progress, "current": stage, "status": status,
                            "preview": read_json(run / "previews/latest.json"),
+                           "right_edge": read_json(run / "right-edge/latest.json"),
+                           "force_check": probe,
                            "preflight": read_json(run / "preflight.json"), "validation": validation,
                            "validation_history": history, "validation_baseline": baseline.get('cases', {}),
                            "coverage": read_json(run / "data/manifest.json"), "config": config,

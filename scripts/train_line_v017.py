@@ -62,32 +62,77 @@ def checkpoint(base,model,optimizer,rng,step,stage,stage_step,sums,counts):
 
 
 def validation(checkpoint_path,step):
+    from line_fold_validation import NAME, PROTOCOL, START, publish_fold
     refs=json.loads((PRIOR/'references/manifest.json').read_text())['config']
     rows=[r for r in json.loads((DATA/'dataset.json').read_text())['episodes'] if r['name'] in refs['selection']]
     args=SimpleNamespace(output=OUTPUT,updates=step)
     version=json.loads((OUTPUT/'config.json').read_text()).get('version')
-    tag={'v0.18':'v018','v0.18B':'v018b'}.get(version,'v017')
-    cases=evaluate(args,f'{tag}-{step:06d}',checkpoint_path,rows,repeats=2,
-        progress=lambda name:status(phase='validation',message=f'고정 장면 IPC·유효 RMSE 검증 · {name}'))
+    tag={'v0.18':'v018','v0.18B':'v018b','v0.19':'v019','v0.19B':'v019b'}.get(version,'v017')
+    tabletop=version in ('v0.19','v0.19B')
+    pinch = (version=='v0.18B' and step>=START) or tabletop
+    if tabletop:
+        from check_line_v019_physics import evaluate as physics_eval, screen
+        status(phase='validation',message='작업대 정지·미끄럼·낙하 및 IPC 교차 검사')
+        physics=physics_eval(checkpoint_path)
+        physics['diagnostic_flags']=screen(physics['cases'])
+        atomic(OUTPUT/'physics'/f'step-{step:06d}.json',physics)
+    key = f'{tag}-{step:06d}'
+    report_path = OUTPUT/'validation'/key/'summary.json'
+    report = json.loads(report_path.read_bytes()) if pinch and report_path.exists() else {}
+    if pinch and report.get('config',{}).get('fold_protocol')==PROTOCOL:
+        cases = report['cases']
+    else:
+        cases=evaluate(args,key,checkpoint_path,[r for r in rows if not pinch or r['name']!=NAME],repeats=2,
+            progress=lambda name:status(phase='validation',message=f'고정 장면 IPC·유효 RMSE 검증 · {name}'))
     baseline=json.loads((PRIOR/'validation/baseline/summary.json').read_text())['cases']
+    if pinch:
+        status(phase='validation',message='연속 접기 · 접근 파지 및 전체 경로 교차 검사')
+        cases,baseline[NAME]=publish_fold(OUTPUT,step,checkpoint_path,cases)
+    if version=='v0.19B':
+        from line_v019b import audit_motion
+        physics['handoff_response']=audit_motion(OUTPUT/'validation'/key)
+        physics['diagnostic_flags'].extend(physics['handoff_response']['flags'])
+        atomic(OUTPUT/'physics'/f'step-{step:06d}.json',physics)
+    return record_validation(OUTPUT,checkpoint_path,step,cases,baseline,pinch,
+                             physics=physics if tabletop else None)
+
+
+def record_validation(output,checkpoint_path,step,cases,baseline,pinch,physics=None):
+    from line_fold_validation import NAME, PROTOCOL
     result={'step':step,'checkpoint_sha256':sha256(checkpoint_path.read_bytes()).hexdigest(),
             'cases':cases,'regressions':gate(cases,baseline),'adopted':False}
-    atomic(OUTPUT/'validation-latest.json',result)
-    atomic(OUTPUT/'validation'/f'decision-{step:06d}.json',result)
+    if pinch:
+        result.update(fold_protocol=PROTOCOL,baseline_overrides={NAME:baseline[NAME]})
+        result['missed_reference_grasps']=[label for label,grab in (
+            ('v0.14C',baseline[NAME]['grasp']),('VBD',cases[NAME]['reference_grasp'])) if not grab['acquired']]
+        if not cases[NAME]['grasp']['acquired']:
+            result['regressions'].append(f'{NAME}: LiNE missed grasp')
+    if physics is not None:
+        result['physics']=physics
+        result['regressions'].extend(physics['diagnostic_flags'])
+        if cases[NAME]['table_paths']:
+            result['regressions'].append('worktop collision')
+    atomic(output/'validation'/f'decision-{step:06d}.json',result)
+    atomic(output/'validation-latest.json',result)
     if not result['regressions']:
-        old=json.loads((OUTPUT/'best.json').read_text()) if (OUTPUT/'best.json').is_file() else None
+        old=json.loads((output/'best.json').read_text()) if (output/'best.json').is_file() else None
+        if old and old.get('fold_protocol')!=result.get('fold_protocol'):
+            old=None
         score=[sum(c['self_paths'] for c in cases.values()),sum(c['robot_paths'] for c in cases.values()),
                sum(c['audited_rmse_mm'] for c in cases.values())]
         if old is None or score<old['score']:
-            copy2(checkpoint_path,OUTPUT/'best.tmp');(OUTPUT/'best.tmp').replace(OUTPUT/'best.pt')
-            atomic(OUTPUT/'best.json',result|{'score':score,'note':'Selection eligible, not final adoption'})
+            copy2(checkpoint_path,output/'best.tmp');(output/'best.tmp').replace(output/'best.pt')
+            atomic(output/'best.json',result|{'score':score,'note':'Selection eligible, not final adoption'})
     return result
 
 
 def stage_decision(sid,step,result,counts):
     baseline=json.loads((PRIOR/'validation/baseline/summary.json').read_text())['cases']
+    baseline.update(result.get('baseline_overrides',{}))
     reasons=[]
     for name,case in result['cases'].items():
+        if 'grasp' in case and not case['grasp']['acquired']:
+            reasons.append(name+': missed grasp')
         if case['grasp_peak_mm']>.1:reasons.append(name+': grasp error')
         old=baseline[name]['audited_rmse_mm'];new=case['audited_rmse_mm']
         if new is None or new>old*1.1:reasons.append(name+': RMSE regression >10%')

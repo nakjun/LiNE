@@ -88,16 +88,23 @@ def motion_rows(folder, repeated, metrics):
 
 
 def collect(stability):
-    checkpoint = sha256((stability / "multi/selected.pt").read_bytes()).hexdigest()
-    suite = stability / "full-suite"
-    pickup = stability / "tshirt-neck-lift-final"
+    result = collect_suite(stability / "full-suite", stability / "multi/evaluation",
+                           stability / "multi/selected.pt", pickup=stability / "tshirt-neck-lift-final")
+    result["dangle_separate_process"] = read(BENCHMARKS / "line-v0.14c-stability.json")["separate_process_dangle"]
+    return result
+
+
+def collect_suite(suite, evaluation, weights, *, pickup=None):
+    """Collect the nine held-out scenes without inheriting another model's repeatability test."""
+    checkpoint = sha256(weights.read_bytes()).hexdigest()
+    pickup = pickup or suite
     setup = read(suite / "setup.json")
     if setup != read(pickup / "setup.json") or setup["methods"]["student"]["checkpoint_sha256"] != checkpoint:
         raise ValueError("The saved evaluations and selected model do not share the same setup")
     result = {"setup": setup, "scene_order": list(CASES), "cases": {}}
     for case in CASES:
         repeated = case in REPEATED
-        folder = (stability / "multi/evaluation" if repeated else pickup if case == NECK else suite) / case
+        folder = (evaluation if repeated else pickup if case == NECK else suite) / case
         metrics = read(folder / "metrics.json")
         repeatability = read(folder / "repeatability.json") if repeated else None
         input_record = read(folder / "input.json") if repeated else metrics
@@ -157,8 +164,6 @@ def collect(stability):
         case_row["line_zero_crossings"] = (student["zero_committed_crossings"] and
                                            all(not item["unsafe"] for item in case_row["internal_self"].values()))
         result["cases"][case] = case_row
-    stability_report = read(BENCHMARKS / "line-v0.14c-stability.json")
-    result["dangle_separate_process"] = stability_report["separate_process_dangle"]
     return result
 
 
@@ -192,7 +197,8 @@ def plot(report, output, *, unsafe=False):
         axis.set(ylim=(-5, 106), ylabel="Unsafe frame paths")
         axis.yaxis.set_major_formatter(PercentFormatter(100))
     else:
-        axis.set(ylim=(0, 40), ylabel="Step latency p95 (ms)")
+        peak = max(row["methods"][key]["timing"]["p95_ms"] for row in cases.values() for key in METHODS)
+        axis.set(ylim=(0, max(40, peak * 1.15)), ylabel="Step latency p95 (ms)")
     axis.legend(loc="upper left", frameon=False, ncols=2)
     fig.savefig(output, dpi=185, facecolor="white")
     plt.close(fig)

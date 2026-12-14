@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="640" viewBox="0 0 1440 640" role="img" aria-labelledby="title desc">
+  <title id="title">LiNE v0.19B · 학습, 물리 스텝, 독립 평가</title>
+  <desc id="desc">NeDO 공개 데이터와 자체 데이터를 절반씩 사용해 무증류 학습한다. 매 물리 스텝마다 천과 로봇의 상태를 받아 에너지 기울기와 이전 변위를 갱신하며 같은 그래프 신경망을 다섯 번 호출한다. 다음 상태를 확정한 뒤 별도 재생으로 관통을 검사한다.</desc>
+  <defs>
+    <style>
+      text{font-family:Arial,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR',sans-serif;fill:#122c42}
+      .label{font-size:18px;letter-spacing:2px;font-weight:700;fill:#086d77}
+      .title{font-size:29px;font-weight:700}
+      .body{font-size:23px;fill:#39526a}
+      .note{font-size:20px;fill:#476078}
+      .blue{fill:#095cc6}
+      .arrow{stroke:#37566c;stroke-width:3.5;fill:none;marker-end:url(#arrow)}
+    </style>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M1 1 11 6 1 11 4 6Z" fill="#37566c"/></marker>
+    <marker id="blueArrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M1 1 11 6 1 11 4 6Z" fill="#1167d5"/></marker>
+    <linearGradient id="cloth" x2=".84" y2=".38">
+      <stop stop-color="#063777"/><stop offset=".13" stop-color="#096bce"/><stop offset=".34" stop-color="#1698fc"/><stop offset=".62" stop-color="#0665d3"/><stop offset=".83" stop-color="#104693"/><stop offset="1" stop-color="#0b76d3"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".2" y1=".2" x2=".76" y2=".93">
+      <stop stop-color="#64d5ff"/><stop offset=".45" stop-color="#169df3"/><stop offset="1" stop-color="#0b52b8"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="1" y2=".04">
+      <stop stop-color="#a3b6c4"/><stop offset=".42" stop-color="#fcfefe"/><stop offset="1" stop-color="#a1b5c7"/>
+    </linearGradient>
+    <g id="grip" stroke="#314858" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M-12 -64H12V-46H-12Z" fill="#304659"/>
+      <rect x="-21" y="-54" width="42" height="25" rx="6" fill="url(#metal)"/>
+      <path d="M-16 -29V-13L-7 -1H-3V-11L-7 -17V-29ZM16 -29V-13L7 -1H3V-11L7 -17V-29Z" fill="#304659"/>
+      <circle cy="-42" r="4.5" fill="#43cfc3"/>
+    </g>
+  </defs>
+  <rect width="1440" height="640" rx="24" fill="#fff"/>
+  <rect x="20" y="18" width="1400" height="96" rx="17" fill="#e8f7f4"/>
+  <text x="54" y="56" class="label">TRAINING</text>
+  <text x="54" y="88" font-size="23" font-weight="700">무증류 학습</text>
+  <path d="M224 39V93" stroke="#a6cfcc" stroke-width="2"/>
+  <text x="258" y="59" class="body">NeDO 공개 데이터 50% + 자체 데이터 50%</text>
+  <text x="258" y="89" class="note">의복·인체 동작과 로봇·자기접촉·작업대 장면</text>
+  <path class="arrow" d="M732 66H807"/>
+  <text x="848" y="59" class="body">물리·접촉·변형·외력 반응 손실</text>
+  <text x="848" y="89" class="note">AdamW · 추가 500회</text>
+  <rect x="1222" y="43" width="164" height="46" rx="23" fill="#086d77"/>
+  <text x="1304" y="73" text-anchor="middle" font-size="22" font-weight="700" style="fill:white">LiNE v0.19B</text>
+  <text x="54" y="164" class="label blue">INFERENCE</text>
+  <path d="M199 157H1186" stroke="#dae5ee" stroke-width="2"/>
+  <text x="1384" y="164" class="note" text-anchor="end">물리 스텝 · 300 Hz</text>
+  <g text-anchor="middle">
+    <text x="222" y="218" class="title">천과 로봇의 현재 상태</text>
+    <text x="1218" y="218" class="title">다음 정점 상태 확정</text>
+    <rect x="452" y="193" width="536" height="297" rx="24" fill="#eff6ff" stroke="#c5dbf5" stroke-width="2"/>
+    <text x="720" y="236" class="title blue">가중치를 공유하는 GNN</text>
+    <text x="720" y="267" class="note">폭 48 · 그래프 블록 1개 · 파라미터 29,142개</text>
+    <ellipse cx="222" cy="402" rx="143" ry="11" fill="#edf3f7"/>
+    <path d="M100 300Q209 336 338 299L379 362Q308 396 226 375Q162 362 65 382Z" fill="url(#cloth)"/>
+    <path d="M100 300Q187 352 338 299Q281 373 199 340Q155 326 100 300Z" fill="url(#fold)"/>
+    <path d="M100 300Q105 340 65 382Q134 335 100 300M338 299Q313 340 289 366Q327 353 338 299" fill="#08478d" opacity=".55"/>
+    <path d="M65 379Q145 359 224 372T377 359" fill="none" stroke="#7ad8ff" stroke-width="2"/>
+    <use xlink:href="#grip" transform="translate(100 300) rotate(-12)"/>
+    <use xlink:href="#grip" transform="translate(338 299) rotate(12)"/>
+    <g fill="#ff8a34" stroke="white" stroke-width="2.5"><circle cx="100" cy="300" r="6.6"/><circle cx="338" cy="299" r="6.6"/></g>
+    <text x="222" y="450" class="body">위치·속도와 그립 명령</text>
+    <text x="222" y="481" class="note">움직이는 충돌체 · 중력</text>
+    <path d="M376 325H438" class="arrow"/>
+    <path d="M1002 325H1071" class="arrow"/>
+    <path d="M630 345L662 308M630 345L681 373M662 308L681 373M662 308L725 332M681 373L725 332M681 373L751 382M725 332L751 382M725 332L779 304M725 332L810 354M751 382L810 354M779 304L810 354" fill="none" stroke="#579be9" stroke-width="4"/>
+    <g stroke="white" stroke-width="3" fill="#1266ca">
+      <circle cx="630" cy="345" r="10"/>
+      <circle cx="662" cy="308" r="10"/>
+      <circle cx="681" cy="373" r="10"/>
+      <circle cx="725" cy="332" r="14" fill="#f58229"/>
+      <circle cx="751" cy="382" r="10"/>
+      <circle cx="779" cy="304" r="10"/>
+      <circle cx="810" cy="354" r="10"/>
+    </g>
+    <text x="539" y="337" class="body">에너지</text>
+    <text x="539" y="366" class="body">기울기</text>
+    <text x="900" y="337" class="body">정점별</text>
+    <text x="900" y="366" class="body">변위</text>
+    <path d="M586 348H613" stroke="#1167d5" stroke-width="2.7" fill="none" marker-end="url(#blueArrow)"/>
+    <path d="M827 348H854" stroke="#1167d5" stroke-width="2.7" fill="none" marker-end="url(#blueArrow)"/>
+    <path d="M900 384V406Q900 422 884 422H556Q539 422 539 406V384" fill="none" stroke="#1167d5" stroke-width="3" marker-end="url(#blueArrow)"/>
+    <rect x="655" y="400" width="130" height="44" rx="22" fill="#1167d5"/>
+    <text x="720" y="430" font-size="24" font-weight="700" style="fill:white">5회 반복</text>
+    <text x="720" y="473" class="note">이전 기울기와 변위를 다음 반복에 전달</text>
+    <ellipse cx="1224" cy="406" rx="137" ry="10" fill="#edf3f7"/>
+    <path d="M1115 300Q1213 379 1327 300L1374 381Q1254 418 1155 388L1084 379Z" fill="url(#cloth)"/>
+    <path d="M1115 300Q1203 422 1327 300Q1296 346 1346 372Q1257 350 1209 388Q1163 409 1115 300Z" fill="url(#fold)"/>
+    <path d="M1115 300Q1133 354 1084 379L1155 388Q1128 346 1115 300M1327 300Q1273 370 1300 392L1346 372Q1315 348 1327 300" fill="#043777" opacity=".58"/>
+    <path d="M1115 300Q1203 422 1327 300" stroke="#8cdfff" fill="none" stroke-width="3"/>
+    <use xlink:href="#grip" transform="translate(1115 300) rotate(-8)"/>
+    <use xlink:href="#grip" transform="translate(1327 300) rotate(8)"/>
+    <g fill="#ff8a34" stroke="white" stroke-width="2.5"><circle cx="1115" cy="300" r="6.6"/><circle cx="1327" cy="300" r="6.6"/></g>
+    <text x="1218" y="450" class="body">그립 경계 조건 유지</text>
+    <text x="1218" y="481" class="note">다음 스텝의 입력으로 전달</text>
+  </g>
+  <rect x="20" y="525" width="1400" height="96" rx="17" fill="#f1f4f8"/>
+  <text x="54" y="563" class="label">EVALUATION</text>
+  <text x="54" y="595" font-size="23" font-weight="700">보류 9개 장면</text>
+  <path d="M224 546V600M784 546V600" stroke="#cad6e0" stroke-width="2"/>
+  <text x="258" y="566" class="body">동일 입력 · NeDO 10회 + DAT와 비교</text>
+  <text x="258" y="596" class="note">물리 스텝 p95 · 자유 정점 RMSE · 잔떨림</text>
+  <text x="825" y="566" class="body">별도 재생 · IPC 0 mm 연속 충돌 검사</text>
+  <text x="825" y="596" class="note">저장 자세 · 프레임 사이 경로 · 내부 변위</text>
+</svg>

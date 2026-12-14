@@ -171,31 +171,31 @@ function showValidation(data) {
   const evaluating = curriculum.status.phase === "validation" ? ` · ${n.format(curriculum.status.step)}스텝 평가 진행 중` : "";
   byId("validation-status").textContent = cases.length
     ? `${n.format(result.step)} 업데이트 평가 · ${cases.length}장면 · ${result.adopted ? "채택" : "미채택"} · 기준 대비 회귀 ${result.regressions?.length || 0}항목${evaluating}`
-    : `검증 시점은 ${curriculum.config?.source_step ? "10회, 250회" : (curriculum.config?.first_validation || 250) + "회"}, 이후 ${n.format(curriculum.config?.validation_interval || 250)}회마다 평가합니다.${evaluating}`;
+    : `검증 시점은 ${["v019","v019b"].includes(curriculum.config?.loss_profile) ? "50회, 250회" : curriculum.config?.source_step ? "10회, 250회" : (curriculum.config?.first_validation || 250) + "회"}, 이후 ${n.format(curriculum.config?.validation_interval || 250)}회마다 평가합니다.${evaluating}`;
   byId("validation-comparison").replaceChildren(...cases.map(([name, item]) => {
-    const old = curriculum.validation_baseline?.[name] || {};
+    const old = result.baseline_overrides?.[name] || curriculum.validation_baseline?.[name] || {};
     const delta = number(item.audited_rmse_mm) && number(old.audited_rmse_mm) && old.audited_rmse_mm > 0
       ? (item.audited_rmse_mm / old.audited_rmse_mm - 1) * 100 : null;
     const row = make("tr");
-    row.append(make("td", names[name] || name), cell(old.audited_rmse_mm, item.audited_rmse_mm),
+    row.append(make("td", item.grasp ? "연속 접기 · 접근 파지" : names[name] || name), cell(old.audited_rmse_mm, item.audited_rmse_mm),
       make("td", delta === null ? "—" : `${delta > 0 ? "+" : ""}${fmt(delta, 1)}%`, delta > 0 ? "bad" : delta < 0 ? "ok" : ""),
       cell(old.self_paths, item.self_paths, 0), cell(old.robot_paths, item.robot_paths, 0),
       make("td", `${item.audited_frames ?? "—"} / ${item.reference_frames ?? "—"}`));
     return row;
   }));
   byId("validation-details").replaceChildren(...cases.map(([name, item]) => {
-    const old = curriculum.validation_baseline?.[name] || {};
+    const old = result.baseline_overrides?.[name] || curriculum.validation_baseline?.[name] || {};
     const repeat = (item.repeatability || []).map(value => value.max_mm).filter(number);
     const row = make("tr");
-    row.append(make("td", names[name] || name), make("td", repeat.length ? fmt(Math.max(...repeat), 3) : "—"),
-      make("td", number(item.grasp_peak_mm) ? fmt(item.grasp_peak_mm, 3) : "—"),
+    row.append(make("td", item.grasp ? "연속 접기 · 접근 파지" : names[name] || name), make("td", repeat.length ? fmt(Math.max(...repeat), 3) : "—"),
+      make("td", item.grasp?.acquired===false ? "B 미파지" : number(item.grasp_peak_mm) ? fmt(item.grasp_peak_mm, 3) : "—"),
       cell(old.jitter_acceleration_rms_m_s2, item.jitter_acceleration_rms_m_s2),
       make("td", item.final_reference_valid === true ? "유효" : item.final_reference_valid === false ? "무효 · 최종 자세 정확도 판단 제외" : "미확인"));
     return row;
   }));
   byId("validation-history").replaceChildren(...history.slice().reverse().flatMap(item => Object.entries(item.cases).map(([name, values]) => {
     const row = make("tr");
-    row.append(make("td", n.format(item.step)), make("td", names[name] || name),
+    row.append(make("td", n.format(item.step)), make("td", values.grasp ? "연속 접기 · 접근 파지" : names[name] || name),
       make("td", number(values.audited_rmse_mm) ? fmt(values.audited_rmse_mm, 2) : "—"),
       make("td", values.self_paths ?? "—"), make("td", values.robot_paths ?? "—"));
     return row;
@@ -207,30 +207,63 @@ function showPreview(data) {
   const preview = data.curriculum?.preview;
   panel.hidden = !preview?.scenes?.length;
   if (panel.hidden) return;
-  const signature = String(preview.step) + preview.sha256;
+  const edge = data.curriculum.right_edge;
+  const signature = String(preview.step) + preview.sha256 + (preview.fold_protocol || "") + (edge?.sha256 || "") + (edge?.comparison?.sha256 || "");
   if (panel.dataset.loaded === signature) return; // Polling must not restart playback.
   panel.dataset.loaded = signature;
-  const names = {"hang-release": "매달기·놓기", handoff: "양팔 인계", "sequential-fold": "연속 접기"};
+  const names = {"hang-release": "매달기·놓기", handoff: "양팔 인계", "sequential-fold": "연속 접기", "right-edge": "우측 끝 탐색 · 두 시점", "right-edge-compare": "우측 끝 탐색 · 3종 비교"};
   const image = byId("preview-image");
   const scenes = byId("preview-scenes");
   byId("preview-step").textContent = `LiNE ${data.version} · ${n.format(preview.step)} 업데이트`;
   function choose(scene) {
     panel.dataset.scene = scene.slug;
     for (const button of scenes.children) button.setAttribute("aria-pressed", String(button.dataset.slug === scene.slug));
-    const url = "/line-preview?" + new URLSearchParams({run: data.version, step: preview.step, scene: scene.slug});
+    const step = scene.step ?? preview.step;
+    byId("preview-step").textContent = `LiNE ${data.version} · ${n.format(step)} 업데이트`;
+    const url = "/line-preview?" + new URLSearchParams({run: data.version, step, scene: scene.media || scene.slug, protocol: scene.protocol || "legacy"});
     image.alt = names[scene.slug] + " · Newton VBD, LiNE v0.14C, LiNE " + data.version + " 비교";
     if (image.getAttribute("src") !== url) image.src = url;
     byId("preview-open").href = url;
+    if (scene.slug === "right-edge-compare") {
+      byId("preview-description").textContent = "각자 첫 접기 후 우측 끝을 탐색합니다. 주황색 원은 B팔이 선택한 정점입니다. · 0.5배속";
+      byId("preview-note").textContent = edge.comparison.methods.map((g,i) =>
+        `${["VBD", "v0.14C", data.version][i]} · 정점 ${g.vertex} · B팔 ${g.acquired ? "파지 성공" : "미파지"} · 로봇 교차 ${g.robot_paths}구간`
+      ).join("   /   ") + "  · 탐색 이후 팔 궤적이 달라 고정 명령 검증과 분리합니다.";
+      return;
+    }
+    if (scene.slug === "right-edge") {
+      const g = edge.result;
+      image.alt = "LiNE " + data.version + " 우측 끝 탐색과 B팔 재파지 · 두 시점";
+      byId("preview-description").textContent = "관측 기반 개별 재생 · 0.5배속 · 고정 명령 비교와 별도";
+      byId("preview-note").textContent = `왼쪽 화면의 주황색 원은 A팔 후퇴 후 탐색한 우측 끝 정점입니다. B팔 파지 ${g.acquired ? "성공" : "실패"} · 정점 ${g.vertex} · 로봇 교차 ${g.robot_paths}구간 · 자기교차 ${g.self_paths}구간 · 작업대 교차 ${g.table_paths}구간`;
+      return;
+    }
+    const tabletop = scene.protocol === "table-fold-v2";
+    byId("preview-note").textContent = scene.grasps
+      ? (tabletop ? "A팔 접기 → 놓고 후퇴 → B팔 접근·파지 → 두 번째 접기 시도. " : "") +
+        "B팔 파지 · " + scene.grasps.map((g, i) => ["VBD", "v0.14C", data.version][i] + " " +
+        (g.acquired ? "성공" : "실패") + " (" + fmt(g.distance_mm, 1) + " mm)").join("  /  ") +
+        (tabletop ? " · v0.18B 9,000스텝에서 계획한 공통 팔 궤적. LiNE " + data.version + " 동시 파지 " +
+          scene.dual_grasp_frames + "프레임 · 작업대 교차 " + scene.table_paths + "구간. " : " · ") +
+        "파지 결과가 갈린 이후는 RMSE에서 제외합니다."
+      : "0.5배속 · VBD의 Excluded 프레임은 RMSE 계산에서 제외합니다.";
     byId("preview-description").textContent = `유효 기준 ${scene.valid}/${scene.total}프레임 · ${preview.validation ? "정기 검증 재생" : "학습 중 별도 재생"} · 다음 정기 검증 완료 후 자동 갱신`;
   }
-  scenes.replaceChildren(...preview.scenes.map(scene => {
-    const button = make("button", names[scene.slug]);
+  const options = edge ? [
+    ...(edge.comparison ? [{slug:"right-edge-compare",media:"sequential-fold",step:edge.step,protocol:edge.comparison.sha256}] : []),
+    {slug:"right-edge",step:edge.step,protocol:edge.sha256},
+    ...preview.scenes.filter(scene => scene.protocol !== "table-fold-v2"),
+  ] : preview.scenes;
+  scenes.replaceChildren(...options.map(scene => {
+    const button = make("button", scene.protocol === "table-fold-v2" ? "연속 접기 · 작업대" :
+      scene.grasps ? "연속 접기 · 접근 파지" : names[scene.slug]);
     button.type = "button";
     button.dataset.slug = scene.slug;
     button.onclick = () => choose(scene);
     return button;
   }));
-  choose(preview.scenes.find(scene => scene.slug === panel.dataset.scene) || preview.scenes[0]);
+  choose(options.find(scene => scene.slug === panel.dataset.scene) || (edge && options[0]) ||
+    options.find(scene => scene.grasps) || options[0]);
 }
 
 function showRun(data) {
@@ -241,6 +274,7 @@ function showRun(data) {
   const stream = robot || official;
   byId("curriculum-panel").hidden = !data.curriculum;
   const stopped = data.curriculum?.status.phase === "superseded";
+  const heldout = data.report?.startsWith("/line-test/");
   if (data.curriculum) {
     const curriculum = data.curriculum;
     byId("curriculum-title").textContent = `${data.version} · 3단계 누적 학습`;
@@ -255,7 +289,8 @@ function showRun(data) {
       const top = make("div", undefined, "stage-top");
       top.append(make("strong", `${stage.id}. ${stage.name}`), make("span", `${n.format(stage.completed)} / ${n.format(stage.updates)}`));
       const bar = make("progress"); bar.max = stage.updates; bar.value = stage.completed;
-      const mixLabel = curriculum.config?.supervised_local_slots ? "자체 두 번째 창 (낙하 25% 제외) 일반/자기/외부" : "일반/자기/외부";
+      const mixLabel = ["v019","v019b"].includes(curriculum.config?.loss_profile) ? "작업대·자유낙하 외 일반/자기/외부" :
+        curriculum.config?.supervised_local_slots ? "자체 두 번째 창 (낙하 25% 제외) 일반/자기/외부" : "일반/자기/외부";
       const prefix = stage.prefix ? `선행 예측 최대 ${stage.prefix} · ` : "";
       box.append(top, bar, make("small", `${prefix}전개 ${stage.horizon}스텝 · ${mixLabel} ${stage.mix.map(x => Math.round(x * 100)).join("/")}%`));
       return box;
@@ -269,7 +304,7 @@ function showRun(data) {
       "접촉 검사": curriculum.preflight?.passed ? "통과" : "진행 중"};
     if (curriculum.config?.from_scratch || curriculum.config?.source_step) {
       const source = curriculum.config.source_step;
-      metrics["초기화"] = source ? `v0.18 · ${n.format(source)}회 가중치 · AdamW 초기화` : "LiNE-C · 적응형 중력 · 무작위 가중치";
+      metrics["초기화"] = source ? `${curriculum.config.source_version || "v0.18"} · ${n.format(source)}회 가중치 · AdamW 초기화` : "LiNE-C · 적응형 중력 · 무작위 가중치";
       if (source) {
         metrics["기존 학습 포함 누적 업데이트"] = n.format(source + (curriculum.status.step || 0));
         metrics["선행 예측 누적 스텝"] = n.format(curriculum.status.prefix_steps || 0);
@@ -277,10 +312,36 @@ function showRun(data) {
       metrics["현재 학습률"] = curriculum.status.learning_rate?.toExponential(3) ?? "—";
       metrics["질량중심 손실 적용 누적 프레임"] = n.format(curriculum.status.flight_frames || 0);
     }
+    if (["v019","v019b"].includes(curriculum.config?.loss_profile)) {
+      if (curriculum.config.loss_profile === "v019") metrics["초기화"] = "v0.14C · 관성 초기화 · AdamW";
+      else {
+        metrics["250스텝 대비 가중치 L2 변화"] = fmt(curriculum.status.weight_distance,6) + " / " + curriculum.config.weight_radius;
+        metrics["가중치 변화 제한 횟수"] = curriculum.status.weight_projections || 0;
+        metrics["외력 적용 훈련 창 (대조군 포함)"] = curriculum.status.sampler_counts?.flight || 0;
+        const probe = curriculum.force_check;
+        if (probe) metrics[`외력 7조건 평균 RMSE · 시작 → ${n.format(probe.step)}회`] = fmt(probe.initial,3)+" → "+fmt(probe.current,3)+" mm";
+        const response = curriculum.validation?.physics?.handoff_response;
+        if (response) {
+          metrics["인계 후 이동거리 중앙값 · v0.14C → 현재"] = [response.baseline,response.current].map(m=>fmt(m.travel_mm,2)).join(" → ")+" mm";
+          metrics["최대 모서리 길이 배율 · v0.14C → 현재"] = [response.baseline,response.current].map(m=>fmt(m.peak_edge_ratio,3)).join(" → ")+"배";
+        }
+      }
+      metrics["현재 학습률"] = curriculum.status.learning_rate?.toExponential(3) ?? "—";
+      metrics["작업대 학습 장면"] = (curriculum.status.data_coverage?.table_sources || 0) + " / 15";
+      metrics["작업대 학습 창"] = curriculum.status.sampler_counts?.table || 0;
+      metrics["검증 일정"] = "50회 · 250회 · 이후 500회마다";
+      const physics = curriculum.validation?.physics;
+      if (physics) {
+        metrics["정지 시 수평 이동"] = fmt(physics.cases.rest.path_mm, 3) + " mm";
+        metrics["낙하 후 수평 이동"] = fmt(physics.cases.drop.path_mm, 3) + " mm";
+        metrics["물리 진단 경고"] = physics.diagnostic_flags.join(" · ") || "없음";
+      }
+    }
     if (curriculum.config?.supervised_local_slots) {
       metrics["자체 첫 번째 창"] = "유효 VBD 위치 목표 확보 · 학습 분할만 사용";
       metrics["최근 업데이트의 유효 위치 목표 프레임"] = curriculum.status.shape_frames;
-      const labels = {physical:"물리",pose:"위치",motion:"이동",terminal:"마지막 유효 위치",self:"자기접촉",robot:"외부 접촉",stretch:"신장",acceleration:"가속도",flight:"자유 낙하 질량중심",center:"자유 정점 중심 위치"};
+      const labels = {physical:"물리",pose:"위치",motion:"이동",terminal:"마지막 유효 위치",self:"자기접촉",robot:"외부 접촉",stretch:"신장",acceleration:"가속도",flight:"자유 낙하 질량중심",center:"자유 정점 중심 위치",finger:"손가락 표면",table:"작업대 안정성"};
+      Object.assign(labels,{transport:"움직임 유지",edge_tail:"국소 과변형",force:"외력 반응"});
       for (const [key,value] of Object.entries(curriculum.status.objective_means || {})) {
         metrics[`가중 loss · ${labels[key] || key}`] = value;
       }
@@ -310,7 +371,7 @@ function showRun(data) {
     }));
   }
   byId("version").textContent = data.version;
-  byId("phase").textContent = stopped
+  byId("phase").textContent = stopped && !heldout
     ? `${data.curriculum.current}/3단계 · 학습 중단 · 복구 체크포인트 보존`
     : data.phase;
   byId("live-dot").classList.toggle("on", !stopped && (!stream || stream.fresh));
@@ -319,6 +380,7 @@ function showRun(data) {
   byId("errors").hidden = data.errors.length === 0;
   byId("errors").textContent = data.errors.join(" · ");
   byId("report").hidden = !data.report;
+  byId("report").textContent = heldout ? "9개 장면 결과 · GIF ↗" : "실험 기록 ↗";
   if (data.report) byId("report").href = data.report;
   const versions = byId("versions");
   versions.hidden = data.available.length < 2;

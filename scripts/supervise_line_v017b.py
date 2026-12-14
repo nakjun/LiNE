@@ -33,7 +33,7 @@ def training_active(output):
 
 
 def target(config):
-    return {'v0.18':50000,'v0.18B':37000}.get(config.get('version'),4000)
+    return {'v0.18':50000,'v0.18B':37000,'v0.19':10000,'v0.19B':10000}.get(config.get('version'),4000)
 
 
 def completion(output):
@@ -54,6 +54,14 @@ def completion(output):
     expected_garments={r['name'] for r in manifest['garments']}
     expected_motions={r['name'] for r in manifest['motions']}
     expected_local={r['name'] for r in manifest['episodes']}
+    expected_local.update(r['name'] for r in manifest.get('table_train',[]))
+    if config.get('version') in ('v0.19','v0.19B'):
+        if config['version']=='v0.19B' and (saved.get('source_step')!=250 or counts['kinds'].get('flight')!=2500):
+            raise ValueError('v0.19B source or external force coverage missing')
+        if (saved.get('source_sha256')!=config['source_sha256'] or saved.get('initialization')!='inertial'
+                or saved.get('dat') is not False or not counts.get('prefix_steps')
+                or not counts.get('flight_frames') or counts['kinds'].get('table',0)!=len(range(1,expected+1,config['table_every']))):
+            raise ValueError('Incomplete v0.19 source or physics coverage')
     missing={'garments':sorted(expected_garments-set(counts['garments'])),
              'motions':sorted(expected_motions-set(counts['motions'])),
              'local_sources':sorted(expected_local-set(counts['episodes']))}
@@ -128,7 +136,7 @@ def main():
         publish('recovering',message=f'{step}업데이트 체크포인트에서 동일 설정으로 복구합니다.')
         log=output/f'supervisor-restart-{restarts:03d}.log'
         name = config.get('loss_profile','v017b')
-        if name not in ('v017b','v017c','v018','v018b'):
+        if name not in ('v017b','v017c','v018','v018b','v019','v019b'):
             raise ValueError("Unknown training profile")
         profile = ['--profile',name]
         with log.open('a') as stream:

@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="report.css"><title>LiNE v0.19B · 500 스텝 | 보류 평가</title>
+<nav><strong>Sim2PhysicalAI　/　HELD-OUT TEST</strong><span>
+<a href="results.csv">CSV</a>　<a href="results.json">원본 지표 JSON</a></span></nav>
+<h1>LiNE v0.19B · 500 스텝</h1><p>NeDO 10회 + DAT와 LiNE 5회 비교　·　RTX 3070 Laptop GPU　·　300 Hz　·　8,127 스텝</p>
+<div class="stats"><span>장면별 p95 단축률 중앙값<b>37.5%</b></span>
+<span>p95 20% 이상 단축<b>9 / 9</b></span><span>검사한 모든 경로·자세 무관통<b>2 / 9</b></span>
+<span>사각 천 최종 4겹 지점<b>45 / 49</b></span></div>
+<h2>장면별 비교</h2><p>장면명을 누르면 아래에서 동기화된 GIF를 볼 수 있습니다. 화살표는 NeDO → LiNE 순서입니다.</p>
+<section><table><thead><tr><th>장면</th><th>스텝 p95 (ms)</th><th>단축률</th><th>경로 무관통률</th>
+<th>자기 / 로봇 / 작업대</th><th>초기화 / 갱신</th><th>RMSE (mm)</th><th>잔떨림 (mm)</th><th>전체 교차</th></tr></thead>
+<tbody><tr><td><a href="suite/diagonal_slide/gt_pred.gif" data-i="0">대각선 접기·밀기</a></td>
+        <td>23.98 → <b>16.15</b></td>
+        <td class="pass">32.7%</td>
+        <td>100.0 → <b>47.0%</b></td>
+        <td>294 / — / —</td><td>12 / 6</td>
+        <td>38.80</td><td>0.0151</td>
+        <td class="risk">발생</td></tr><tr><td><a href="suite/delayed_twist/gt_pred.gif" data-i="1">두 점 시차 비틀기</a></td>
+        <td>31.67 → <b>14.75</b></td>
+        <td class="pass">53.4%</td>
+        <td>100.0 → <b>62.0%</b></td>
+        <td>211 / — / —</td><td>7 / 2</td>
+        <td>5.58</td><td>0.0007</td>
+        <td class="risk">발생</td></tr><tr><td><a href="suite/reopen_refold/gt_pred.gif" data-i="2">펼쳤다 다시 접기</a></td>
+        <td>26.56 → <b>12.83</b></td>
+        <td class="pass">51.7%</td>
+        <td>100.0 → <b>35.9%</b></td>
+        <td>356 / — / —</td><td>20 / 7</td>
+        <td>27.58</td><td>0.0082</td>
+        <td class="risk">발생</td></tr><tr><td><a href="suite/diffcloth-flag-cross/gt_pred.gif" data-i="3">깃발 교차축 접기</a></td>
+        <td>23.43 → <b>12.46</b></td>
+        <td class="pass">46.8%</td>
+        <td>100.0 → <b>80.0%</b></td>
+        <td>142 / — / —</td><td>2 / 0</td>
+        <td>0.96</td><td>0.0097</td>
+        <td class="risk">발생</td></tr><tr><td><a href="suite/diffcloth-flag-offset/gt_pred.gif" data-i="4">깃발 비대칭 접기</a></td>
+        <td>25.24 → <b>15.19</b></td>
+        <td class="pass">39.8%</td>
+        <td>100.0 → <b>100.0%</b></td>
+        <td>0 / — / —</td><td>1 / 0</td>
+        <td>1.14</td><td>0.0095</td>
+        <td class="risk">발생</td></tr><tr><td><a href="evaluation/robot-dangle/gt_pred.gif" data-i="5">한 점 매달기</a></td>
+        <td>28.77 → <b>18.60</b></td>
+        <td class="pass">35.3%</td>
+        <td>100.0 → <b>100.0%</b></td>
+        <td>0 / 0 / —</td><td>0 / 0</td>
+        <td>81.17</td><td>0.0006</td>
+        <td class="pass">없음</td></tr><tr><td><a href="suite/robot-skirt/gt_pred.gif" data-i="6">스커트 들기·정지</a></td>
+        <td>31.93 → <b>20.11</b></td>
+        <td class="pass">37.0%</td>
+        <td>10.9 → <b>16.8%</b></td>
+        <td>0 / 999 / —</td><td>0 / 0</td>
+        <td>41.42</td><td>0.0651</td>
+        <td class="risk">발생</td></tr><tr><td><a href="evaluation/robot-square/gt_pred.gif" data-i="7">양팔 사각 천 접기</a></td>
+        <td>33.01 → <b>22.54</b></td>
+        <td class="pass">31.7%</td>
+        <td>23.7 → <b>19.2%</b></td>
+        <td>675 / 1,344 / —</td><td>86 / 72</td>
+        <td>22.27</td><td>0.7656</td>
+        <td class="risk">발생</td></tr><tr><td><a href="suite/robot-tshirt-neck-lift/gt_pred.gif" data-i="8">티셔츠 목둘레 들기·당기기</a></td>
+        <td>29.43 → <b>18.39</b></td>
+        <td class="pass">37.5%</td>
+        <td>100.0 → <b>100.0%</b></td>
+        <td>0 / 0 / 0</td><td>0 / 0</td>
+        <td>38.79</td><td>0.0075</td>
+        <td class="pass">없음</td></tr></tbody></table></section>
+<p><small>위험 경로 수는 LiNE의 영역별 최댓값입니다. — 표시는 해당 검사가 없는 경우입니다.
+경로 무관통률은 확정된 프레임 사이를 검사합니다. 초기화 / 갱신은 매 스텝의 초기 변위와 5회 신경망 갱신 중 자기교차 위험이 검출된 경로 수입니다.
+전체 교차에는 저장 자세와 초기화·갱신까지 포함합니다.</small></p>
+<figure id="viewer"><header><h2 id="scene">비교 GIF</h2><div>
+<button id="prev">← 이전</button> <button id="next">다음 →</button>　<a id="original">GIF 열기</a></div></header>
+<img id="gif" alt="NeDO와 LiNE를 같은 카메라와 시각으로 비교한 영상"></figure>
+<details open><summary>스텝 지연시간과 위험 경로 비율</summary>
+<img loading="lazy" src="p95.png" alt="스텝 p95"><img loading="lazy" src="unsafe.png" alt="위험 경로 비율"></details>
+<h2>측정 기준</h2><ul>
+<li>메시, 그립 명령, 로봇 충돌체의 해시를 기존 9개 장면과 대조했습니다. 준비 운동 90스텝 이후 3회 측정한 p95의 중앙값입니다.</li>
+<li>자유 정점 RMSE는 전체 궤적의 NeDO 대비 위치 차이입니다. 잔떨림은 정지 구간의 20 Hz 기준 변위 RMS입니다.</li>
+<li>IPC 0 mm 검사에서 한 구간에 여러 교차가 생기면 한 번만 세고, 재생 중 가장 낮은 무관통률을 표시합니다. 작업대는 티셔츠에서만 검사합니다.</li>
+<li>한 점 매달기와 사각 천 접기는 일반 재생 3회, 그 외에는 1회입니다. LiNE는 내부 변위를 기록한 재생을 한 번 더 검사합니다.
+GIF는 한 번의 재생을 보여주므로 반복 중 최악의 수치와 다를 수 있습니다.</li>
+<li>무관통 여부와 조작 성공 여부는 별도로 해석합니다. 사각 천 접기는 고정된 양팔 경로를 사용합니다.</li></ul>
+<small>체크포인트 SHA-256　<code>1377d812ff30adb62f0d15eaced79b406160870a5bd05b8459b028c3410912e2</code></small>
+<script src="report.js"></script></html>

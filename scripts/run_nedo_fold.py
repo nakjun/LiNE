@@ -229,6 +229,10 @@ class FoldTrace:
             if self.inertial_blend != 1. or getattr(self.network, "gravity_seed", False):
                 raise ValueError("Explicit prediction requires full inertia and no extra gravity seed")
             state.candidate = target.detach()
+        # A uniform force per unit mass shifts the energy's inertial target.
+        # Keep the initial proposal unchanged so the network sees the force gradient.
+        if hasattr(self, "external_step"):
+            state.inertial = state.inertial + self.external_step
         if self.body_query is not None:
             query_at = state.positions if self.robot_contact_response == "committed" else state.candidate
             state.body_contact = self.body_query.query(query_at, control.body_next, control.body_current)

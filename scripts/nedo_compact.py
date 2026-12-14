@@ -395,13 +395,18 @@ class FiveUpdateCloth(IterativeCloth):
     """Use five shared learned updates on each committed state."""
 
     def __init__(self, rest, faces, targets, masks, network, *, body_motion=None, body_surface_contacts=False, body_parts=None,
-                 material_overrides=None, physics_overrides=None):
+                 material_overrides=None, physics_overrides=None, external_acceleration=None):
         if getattr(network, "physical_iterations", None) != LEARNED_REFINEMENTS:
             raise ValueError("The student must have a five-update checkpoint")
         super().__init__(rest, faces, targets, masks, initial_network=network, enable_dat=False,
                          body_motion=body_motion, body_surface_contacts=body_surface_contacts,
                          material_overrides=material_overrides, physics_overrides=physics_overrides)
         self.solver.start_from_committed = True
+        if external_acceleration is not None:
+            a = self.solver.model.rest.new_tensor(external_acceleration)
+            if a.shape != (3,) or not torch.isfinite(a).all():
+                raise ValueError("Expected a finite uniform acceleration in m/s²")
+            self.solver.external_step = a * self.solver.model.config.dt ** 2
         self.solver.config = replace(self.solver.config, initialization=getattr(network, "initialization", "inertial"))
         if getattr(network, "deterministic_energy", False):
             from line_deterministic_energy import DeterministicClothEnergy

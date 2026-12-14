@@ -1,0 +1,212 @@
+{
+  "version": "v0.19B",
+  "stages": [
+    {
+      "id": 1,
+      "name": "작업대 안정화·기본 접촉",
+      "updates": 2000,
+      "horizon": 8,
+      "prefix": 0,
+      "mix": [
+        0.4,
+        0.35,
+        0.25
+      ]
+    },
+    {
+      "id": 2,
+      "name": "자기접촉·파지 전환",
+      "updates": 3000,
+      "horizon": 8,
+      "prefix": 8,
+      "mix": [
+        0.15,
+        0.55,
+        0.3
+      ]
+    },
+    {
+      "id": 3,
+      "name": "손가락·자기접촉·장기 안정화",
+      "updates": 5000,
+      "horizon": 16,
+      "prefix": 16,
+      "mix": [
+        0.1,
+        0.35,
+        0.55
+      ]
+    }
+  ],
+  "parameters": 29142,
+  "calls_per_step": 5,
+  "teacher_distillation": false,
+  "source_sha256": "be67dab93c134a39c1706d81c937dfc0525c65c67c6abe9de59c5823b0c02134",
+  "data_sha256": "6d0d5a3d7b7b5060f6055690ad8e0b37c3743ddbb9430546db913df5a80cd5e5",
+  "seed": 19020,
+  "accumulate": 4,
+  "learning_rates": [
+    5e-08,
+    4.570205129257041e-08,
+    2.7496465354814733e-08
+  ],
+  "weight_decay": 1e-06,
+  "gradient_clip": 0.5,
+  "losses": {
+    "position_weight": 0.0,
+    "contact_weights": [
+      0.5,
+      0.5
+    ],
+    "self_proposal_weight": 0.1,
+    "robot_proposal_weight": 0.1,
+    "mask_inactive_contacts": true,
+    "isolate_contact_queries": true,
+    "balanced_objective": {
+      "physical_weight": 1.0,
+      "pose_weight": 1.0,
+      "motion_weight": 0.25,
+      "terminal_weight": 0.5,
+      "pose_scale_mm": 10.0,
+      "motion_scale_mm": 2.0,
+      "contact_scale_mm": 1.5,
+      "contact_tail_fraction": 0.1,
+      "pose_tail_fraction": 0.2,
+      "stretch_weight": 1.0,
+      "acceleration_weight": 0.001,
+      "path_samples": [
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "center_weight": 0.25,
+      "center_scale_mm": 3.0
+    },
+    "free_flight_weight": 2.0,
+    "table_weight": 0.15,
+    "finger_weight": 0.3,
+    "response": {
+      "transport": 0.45,
+      "edge_tail": 0.08,
+      "force": 0.3,
+      "extension": 1.15,
+      "compression": 0.75,
+      "min_delta_mm": 0.1
+    }
+  },
+  "validation_interval": 500,
+  "training": 27,
+  "validation": 6,
+  "original_fraction": 0.5,
+  "original_slots_per_update": 2,
+  "local_slots_per_update": 2,
+  "data_counts": {
+    "public_garments": 15,
+    "public_motions": 55,
+    "robot_sources": 9,
+    "procedural_sources": 18
+  },
+  "public_original_resolution": true,
+  "public_dt": 0.0033333333333333335,
+  "public_body_shape_range": [
+    -3.0,
+    3.0
+  ],
+  "activation_checkpointing": true,
+  "public_horizons": [
+    4,
+    8,
+    16
+  ],
+  "public_horizon_unlock_updates": null,
+  "public_max_edge_ratio": 4.0,
+  "public_max_bad_edge_fraction": 0.05,
+  "stage_gate": "diagnostic_only",
+  "robot_response": "committed",
+  "shape_targets": "Audited VBD frames on local robot sources only; no NeDO labels",
+  "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU",
+  "torch": "2.14.1+cu126",
+  "loss_profile": "v019b",
+  "supervised_local_slots": 1,
+  "per_window_gradient_clip": 1.0,
+  "local_sampling": "one audited robot window plus 25% table, 25% released with variable force, 50% stage mixture",
+  "position_supervision": "all frame pairs valid, shorten prefix or suffix for short sources",
+  "loss_terms": [
+    "physical",
+    "pose",
+    "motion",
+    "terminal",
+    "self",
+    "robot",
+    "stretch",
+    "acceleration",
+    "flight",
+    "center",
+    "table",
+    "finger",
+    "transport",
+    "edge_tail",
+    "force"
+  ],
+  "from_scratch": false,
+  "initial_sha256": "e478d0861cbe95c0529f9d43b796339841f8af356f866f2b9ff255677fffee4a",
+  "initialization": "inertial",
+  "optimizer": "AdamW",
+  "first_validation": 50,
+  "weight_interval": 100,
+  "public_changes": [
+    1,
+    2001,
+    5001
+  ],
+  "flight_every": 4,
+  "lr_schedule": "cosine 5e-8 to 5e-9 over 10000 new updates",
+  "table_sources": 15,
+  "table_every": 4,
+  "source_step": 250,
+  "source_version": "v0.19",
+  "weight_radius": 0.0015,
+  "force_cases_m_s2": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      4.0,
+      0.0,
+      0.0
+    ],
+    [
+      -4.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      4.0
+    ],
+    [
+      0.0,
+      0.0,
+      -4.0
+    ],
+    [
+      0.0,
+      4.0,
+      0.0
+    ],
+    [
+      0.0,
+      -4.0,
+      0.0
+    ],
+    [
+      3.0,
+      -2.0,
+      -3.0
+    ]
+  ]
+}

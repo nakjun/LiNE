@@ -50,17 +50,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, default=OUTPUT)
     parser.add_argument('--stop-after', type=int)
-    parser.add_argument('--profile', choices=('v017b', 'v017c', 'v018', 'v018b'), default='v017b')
+    parser.add_argument('--profile', choices=('v017b', 'v017c', 'v018', 'v018b','v019','v019b'), default='v017b')
     args = parser.parse_args()
     OUTPUT = args.output
-    refine = args.profile == 'v018b'
+    response = args.profile == 'v019b'
+    tabletop = args.profile == 'v019' or response
+    refine = args.profile == 'v018b' or tabletop
     adaptive = args.profile == 'v018' or refine
     balanced = args.profile == 'v017c' or adaptive
     seed = 17017
     loss_weights = dict(previous.LOSSES)
     learning_rates = [3e-7,1e-6,3e-7]
     if adaptive:
-        if refine:
+        if tabletop:
+            if response:
+                import line_v019b as profile
+            else:
+                import line_v019 as profile
+            if OUTPUT.resolve()!=profile.OUTPUT.resolve():
+                raise ValueError('v0.19 needs its own run folder')
+        elif refine:
             import line_v018b as profile
             if OUTPUT.resolve() != profile.OUTPUT.resolve():
                 raise ValueError('Use outputs/line-v018b for the independent continuation')
@@ -151,12 +160,26 @@ def main():
             local_sampling='one audited VBD start + stage mixture (every fourth release)',
             loss_terms=config['loss_terms']+['flight'])
     if refine:
-        config.update(loss_profile='v018b', from_scratch=False, source_step=profile.SOURCE_STEP,
+        config.update(loss_profile='v018b', from_scratch=False, source_step=None if tabletop else profile.SOURCE_STEP,
             source_sha256=preflight['source_sha256'], first_validation=10, public_horizons=[4,8,16],
             public_changes=[1,2001,17001], lr_schedule='cosine 3e-6 to 3e-7 over 37000 new updates',
             local_sampling='training-only continuous VBD intervals, 0/half/full predicted prefix, 20 mm acquisition limit',
             position_supervision='all frame pairs valid, shorten prefix or suffix for short sources',
             loss_terms=config['loss_terms']+['center'])
+    if tabletop:
+        config.pop('source_step')
+        config.update(loss_profile='v019',initialization='inertial',robot_response='committed',
+            lr_schedule='cosine 3e-7 to 1e-7 over 10000 updates',public_changes=[1,2001,5001],
+            first_validation=50,validation_interval=500,weight_interval=100,flight_every=8,
+            table_sources=len(manifest['table_train']),table_every=3,
+            local_sampling='verified VBD window + table every third update, free flight every eighth non-overlapping update, otherwise stage mixture',
+            loss_terms=config['loss_terms']+['table','finger'])
+    if response:
+        config.update(loss_profile='v019b',source_step=profile.SOURCE_STEP,source_version='v0.19',
+            lr_schedule='cosine 5e-8 to 5e-9 over 10000 new updates',weight_radius=profile.RADIUS,
+            flight_every=4,table_every=4,force_cases_m_s2=profile.ACCELERATIONS,
+            local_sampling='one audited robot window plus 25% table, 25% released with variable force, 50% stage mixture',
+            loss_terms=config['loss_terms']+['transport','edge_tail','force'])
     config = json.loads(json.dumps(config))
     config_path = OUTPUT/'config.json'
     if config_path.is_file() and json.loads(config_path.read_text()) != config:
@@ -187,6 +210,8 @@ def main():
             'mixed_original_data': True}
     if not initial.is_file(): save_pt(initial, base)
     model = load_optimizer(resume if resume.is_file() else initial)
+    if response:
+        origin=[verified['network'][k].to(p.device) for k,p in model.named_parameters()]
     optimizer = torch.optim.AdamW(model.parameters(), lr=3e-7, weight_decay=1e-6)
     rng = np.random.default_rng(seed)
     step = 0; sums = {str(s['id']): 0. for s in STAGES}
@@ -253,6 +278,8 @@ def main():
                 kind='public' if slot<2 else ('shape' if balanced and slot==2 else str(rng.choice(previous.KINDS,p=stage['mix'])))
                 if adaptive and slot == 3 and step % config['flight_every'] == 0:
                     kind = 'flight'
+                if tabletop and slot==3 and step%config['table_every']==1:
+                    kind='table'
                 for attempt in range(8):
                     meta={};targets=target_valid=None
                     warm=0
@@ -263,6 +290,13 @@ def main():
                         episode,meta=public.sample(counts['public_attempts'],actual_horizon,rng)
                         counts['public_attempts']+=1
                         name='original/'+meta['garment']+'/'+meta['motion'];frame=0
+                    elif kind=='table':
+                        choices=manifest['table_train']
+                        row=choices[((step-1)//config['table_every']+attempt)%len(choices)]
+                        name=row['name']
+                        meta={'table_kind':row['kind'],'friction':row['mu']}
+                        frame,actual_horizon=0,horizon
+                        episode=cache.tabletop(row,horizon)
                     else:
                         actual_horizon=horizon
                         if kind=='flight':
@@ -281,7 +315,12 @@ def main():
                         frame=int(rng.choice(starts))
                         if kind=='flight':
                             meta={'release_frame':frame}
-                            episode=cache.release(row,frame,horizon)
+                            if response:
+                                acc=profile.ACCELERATIONS[(step//config['flight_every']-1)%len(profile.ACCELERATIONS)]
+                                meta['acceleration_m_s2']=acc
+                                episode=cache.release(row,frame,horizon,acc)
+                            else:
+                                episode=cache.release(row,frame,horizon)
                             frame=0
                         else:
                             episode,targets,target_valid=cache.get(row)
@@ -355,11 +394,19 @@ def main():
             norm=float(torch.nn.utils.clip_grad_norm_(model.parameters(),.5))
             if not np.isfinite(norm): raise RuntimeError('Nonfinite parameter gradient')
             optimizer.step()
+            if response:
+                distance=profile.constrain_weights(model,origin)
+                counts['weight_projections']=counts.get('weight_projections',0)+int(distance>profile.RADIUS)
             mean=float(np.mean([x['loss'] for x in accepted]));sums[key]+=mean
             counts['windows']+=4;counts['physics_steps']+=sum(x['horizon'] for x in accepted);counts['stages'][key]=local
             counts['self_active'][key]=counts['self_active'].get(key,0)+sum(x['self_active'] for x in accepted)
             counts['robot_active'][key]=counts['robot_active'].get(key,0)+sum(x['robot_active'] for x in accepted)
             for item in accepted:
+                if tabletop:
+                    stage_counts=counts.setdefault('coverage_by_stage',{}).setdefault(key,{})
+                    for field in (['garment','motion'] if item['kind']=='public' else ['episode']):
+                        tally=stage_counts.setdefault(field,{})
+                        tally[item[field]]=tally.get(item[field],0)+1
                 for group,field in [('kinds','kind'),('episodes','episode')]:
                     label=item[field];counts[group][label]=counts[group].get(label,0)+1
                 public_item=item['kind']=='public'
@@ -385,6 +432,8 @@ def main():
                 record['objective_means'] = {name:sum(w['objectives'].get(name,0.) for w in accepted)/4
                                              for name in config['loss_terms']}
                 record['shape_frames'] = sum(w['shape_frames'] for w in accepted)
+            if response:
+                record.update(weight_distance_before_limit=distance,weight_projections=counts['weight_projections'])
             with log.open('a') as stream: stream.write(json.dumps(record)+'\n')
             status(phase='training',stage=sid,stage_step=local,step=step,checkpoint=step,
                 stage_completed=counts['stages'],windows=counts['windows'],physics_steps=counts['physics_steps'],
@@ -392,12 +441,15 @@ def main():
                 data_coverage={'garments':len(counts['garments']),'motions':len(counts['motions']),
                     'public_windows':counts['public_accepted'],'local_windows':counts['local_accepted'],
                     'public_rejected':counts['public_rejected'],
-                    'local_sources':sum(not name.startswith('original/') for name in counts['episodes'])},
+                    'local_sources':sum(not name.startswith('original/') and not name.startswith('train-table-') for name in counts['episodes']),
+                    'table_sources':sum(name.startswith('train-table-') for name in counts['episodes']),
+                    'stage_sources':counts.get('coverage_by_stage',{})},
                 message=f'Stage {sid} {local}/{stage["updates"]} · 평균 loss {sums[key]/local:.6g} · 원본/자체 각 50%')
             if balanced:
                 status(objective_means=record['objective_means'], shape_frames=record['shape_frames'],
                        flight_frames=counts.get('flight_frames',0), learning_rate=optimizer.param_groups[0]['lr'],
-                       prefix_steps=counts.get('prefix_steps',0))
+                       prefix_steps=counts.get('prefix_steps',0),
+                       **({'weight_distance':min(distance,profile.RADIUS),'weight_projections':counts['weight_projections']} if response else {}))
             print(json.dumps({k:v for k,v in record.items() if k not in ('windows','rejected')}),flush=True)
             if step%config.get('weight_interval',50)==0 or local==stage['updates'] or needs_validation(step):
                 save_pt(OUTPUT/f'step-{step:06d}.pt',base|{'network':model.state_dict(),'training_steps':step,'stage':sid})

@@ -1,0 +1,12 @@
+{
+  "version": "v0.19B",
+  "step": 500,
+  "source": "step-000500.pt",
+  "checkpoint": "selected.pt",
+  "sha256": "1377d812ff30adb62f0d15eaced79b406160870a5bd05b8459b028c3410912e2",
+  "reason": "user selection before the nine-scene test",
+  "last_recovery_step": 555,
+  "resume_training": false,
+  "suite": "test-500",
+  "reference": "docs/benchmarks/line-v0.14c-current.json"
+}

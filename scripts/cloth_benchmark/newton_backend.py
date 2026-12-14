@@ -103,7 +103,7 @@ class PandaSoftContacts:
                   contacts.soft_contact_body_pos, contacts.soft_contact_body_vel, dt], device=self.device)
 
 
-def replay(data, method, iterations, substeps, steps, capture, *, steps_per_sample=1):
+def replay(data, method, iterations, substeps, steps, capture, *, steps_per_sample=1, update_pins=None, feedback=None):
     rest, faces = data["rest"], data["faces"]
     dt = float(data["time_s"][1] - data["time_s"][0])
     device = "cuda:0"
@@ -156,6 +156,21 @@ def replay(data, method, iterations, substeps, steps, capture, *, steps_per_samp
     wp.synchronize_device(device)
     begin = perf_counter()
     for frame in range(1, steps + 1):
+        if feedback is not None and frame >= feedback[0]:
+            import torch
+            if robot is None or not capture:
+                raise ValueError("Closed-loop playback requires a robot and motion capture")
+            feedback[1](frame, state.particle_q.numpy().copy())
+            with torch.cuda.stream(robot.torch_stream):
+                robot.body[frame].copy_(torch.as_tensor(data["body_positions"][frame]))
+                wp.to_torch(targets)[frame].copy_(torch.as_tensor(data["targets"][frame]))
+                wp.to_torch(masks)[frame].copy_(torch.as_tensor(data["masks"][frame].astype(np.int32)))
+        if update_pins is not None and frame == update_pins[0]:
+            if not capture:
+                raise ValueError("Pin observation requires captured positions")
+            update_pins[1](poses.numpy().reshape(steps+1,len(rest),3)[:frame])
+            targets.assign(data["targets"])
+            masks.assign(data["masks"].astype(np.int32))
         if robot is not None:
             robot.prepare(state, masks, frame, dt)
         for substep in range(substeps):

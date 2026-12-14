@@ -19,8 +19,16 @@ def main():
     global run
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--refine', action='store_true')
-    refine = parser.parse_args().refine
-    if refine:
+    parser.add_argument('--v019',action='store_true')
+    parser.add_argument('--v019b',action='store_true')
+    args = parser.parse_args()
+    args.v019 = args.v019 or args.v019b
+    refine = args.refine or args.v019
+    if args.v019b:
+        import line_v019b as run
+    elif args.v019:
+        import line_v019 as run
+    elif refine:
         import line_v018b as run
     torch.set_num_threads(1)
     torch.manual_seed(run.SEED)
@@ -35,7 +43,8 @@ def main():
     save_pt(out/"initial.pt",run.initial_state() if refine else run.scratch())
     report["initial_sha256"] = digest(out/"initial.pt")
     model = load_optimizer(out/"initial.pt")
-    assert model.initialization == "adaptive" and model.physical_iterations == 5
+    expected = 'inertial' if args.v019 else 'adaptive'
+    assert model.initialization == expected and model.physical_iterations == 5
     suite.LOSSES = run.LOSSES
     public = PublicEpisodes(model)
     rng = np.random.default_rng(run.SEED)
@@ -43,7 +52,7 @@ def main():
     for index in range(16):
         h = 1 if index < 15 else 16
         episode, meta = public.sample(index if index<15 else largest,h,rng)
-        assert episode.sim.solver.config.initialization == "adaptive"
+        assert episode.sim.solver.config.initialization == expected
         result = suite.check(episode,model,h,parity=index in (0,15))
         key = meta["garment"] if index<15 else "largest-16"
         report["cases"][key] = result | meta
@@ -53,6 +62,15 @@ def main():
         gc.collect()
         torch.cuda.empty_cache()
     cache = run.ScratchCache(model,run.LOCAL)
+    if args.v019:
+        for row in manifest['table_train']:
+            ep=cache.tabletop(row,8)
+            metrics=[]
+            report['cases'][row['name']]=suite.check(ep,model,8,parity=True,objective_metrics=metrics)
+            assert len(metrics)==8 and all('table' in m for m in metrics)
+            report['cases'][row['name']]['table']=sum(m['table'] for m in metrics)/8
+            del ep
+        atomic(out/"preflight.json",report)
     for joint in (False,True):
         row = next(r for r in manifest["episodes"] if r["kind"]=="synthetic" and bool(r["joint"])==joint)
         episode,_,_ = cache.get(row)
@@ -75,6 +93,10 @@ def main():
     assert sum(calls)==5*horizon and len(calls)==5*(horizon+warm)
     if refine:
         assert any(x.get('center',0)>0 for x in objectives)
+        if args.v019:
+            pad=[x['finger'] for x in objectives if 'finger' in x]
+            assert len(pad)==horizon and np.isfinite(pad).all()
+            report['finger_loss']=sum(pad)/horizon
         assert sum(x.get('shape_frames',0) for x in objectives)==horizon
     loss.backward()
     assert torch.isfinite(loss) and all(p.grad is None or torch.isfinite(p.grad).all() for p in model.parameters())
@@ -100,6 +122,14 @@ def main():
     free = []
     report["cases"]["flight"] = suite.check(flight,model,8,parity=True,free_flight_frames=free)
     assert len(free)==8 and all(free)
+    if args.v019b:
+        assert any('transport' in m for m in objectives) and any('edge_tail' in m for m in objectives)
+        for i,acc in enumerate(run.ACCELERATIONS):
+            flight=cache.release(row,start,8,acc)
+            metrics=[]
+            report['cases'][f'force-{i}']=suite.check(flight,model,8,parity=True,objective_metrics=metrics)
+            assert len(metrics)==8 and all(m['flight_frames'] and np.isfinite(m['force']) for m in metrics)
+            report['cases'][f'force-{i}'].update(acceleration=acc,force_loss=sum(m['force'] for m in metrics)/8)
     report["passed"] = True
     atomic(out/"preflight.json",report)
     print(run.VERSION, "preflight passed", report["robot_start"],flush=True)
