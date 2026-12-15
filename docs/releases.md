@@ -4,6 +4,8 @@
 
 ## 버전별 변경
 
+- **v0.19B · 요약 시각 초록** — 두 팔의 파지 궤적과 접힌 형상, 9개 장면의 속도·교차 결과를 한 장에 요약했다. 기존 상세 도판과 실험 결과를 유지했다. [요약 및 상세 도판](line-visual-abstract.md)
+
 - **v0.19B · 9개 장면 3자 비교** — 추가 500회 가중치를 유지하고 나머지 8개 장면에서 NeDO·VBD·LiNE를 재측정했다. 시각 초록과 그래프에 장면별 p95 및 위험 구간을 함께 표시하고 동기화 GIF 8개를 추가했다. [3자 평가 CSV](benchmarks/v0.19b-500/suite-comparison.csv) · [기존 2자 평가와 GIF](benchmarks/v0.19b-500/index.html)
 
 - **v0.19B · 양팔 접기 3자 비교** — LiNE·NeDO·VBD를 한 세션에서 순서를 바꿔 계측했다. 시간별 형상, 최종 겹 수, 위험 구간과 p95 범위를 나란히 담았다. [기존 양팔 접기 시각 초록](https://github.com/nakjun/Sim2PhysicalAI/blob/3cb84fe/docs/assets/line-v019b-abstract-ko.png) · [동기화 GIF](assets/line-v019b-fold-comparison.gif)

@@ -6,9 +6,9 @@
 
 [학습 설정](docs/line-training.md) · [검증 기록](docs/line-v0.19b.md) · [3자 비교 CSV](docs/benchmarks/v0.19b-500/suite-comparison.csv) · [지표 JSON](docs/benchmarks/v0.19b-500/suite-comparison.json) · [스텝별 시간 NPZ](docs/benchmarks/v0.19b-500/suite-timings-ms.npz) · [릴리즈 노트](docs/releases.md) · [NeDO 원본](https://github.com/zhojyu/nedo)
 
-![LiNE 시각 초록. 보류 9개 장면의 NeDO·VBD·LiNE 스텝 p95와 위험 구간, 양팔 접기의 4겹 지점 비교](docs/assets/line-v019b-abstract-ko.png)
+![LiNE 시각 초록. 양팔 접기의 두 파지점 궤적과 최종 형상, 보류 9개 장면의 p95 단축률과 무관통 장면 수](docs/assets/line-v019b-teaser-ko.png)
 
-[영문 시각 초록](docs/assets/line-v019b-abstract.png) · [논문용 Figure 1 PDF](docs/assets/line-v019b-abstract-figure1.pdf) · [그림 해설과 CVPR 사례 조사](docs/line-visual-abstract.md)
+[영문 시각 초록](docs/assets/line-v019b-teaser.png) · [논문용 Figure 1 PDF](docs/assets/line-v019b-teaser-figure1.pdf) · [9개 장면 상세 도판](docs/assets/line-v019b-abstract-ko.png) · [그림 해설과 CVPR 사례 조사](docs/line-visual-abstract.md)
 
 ## NeDO · VBD · LiNE 비교
 

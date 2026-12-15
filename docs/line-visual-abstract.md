@@ -2,7 +2,22 @@
 
 **LiNE: A Lightweight Neural Optimizer for Cloth Simulation in Robotic Manipulation**
 
-[국문 PNG](assets/line-v019b-abstract-ko.png) · [국문 PDF](assets/line-v019b-abstract-ko.pdf) · [영문 PNG](assets/line-v019b-abstract.png) · [영문 PDF](assets/line-v019b-abstract.pdf) · [논문 Figure 1 PDF](assets/line-v019b-abstract-figure1.pdf)
+[국문 PNG](assets/line-v019b-teaser-ko.png) · [국문 PDF](assets/line-v019b-teaser-ko.pdf) · [영문 PNG](assets/line-v019b-teaser.png) · [영문 PDF](assets/line-v019b-teaser.pdf) · [논문 Figure 1 PDF](assets/line-v019b-teaser-figure1.pdf)
+
+![두 번의 접기와 최종 형상, 9개 장면의 스텝 p95 단축률과 교차가 없던 장면 수](assets/line-v019b-teaser-ko.png)
+
+- **상단** — 같은 GNN을 물리 스텝마다 다섯 번 호출한다. 가운데 세 그림은 시뮬레이션의 서로 다른 시점이다.
+- **양팔 접기** — 고정된 v0.19B 500회 모델의 1.2초, 4.2초, 6.0초 천 형상을 같은 카메라 각도와 축척으로 투영했다. 주황색 점은 각 팔의 파지 정점이며, 실선은 지나온 경로, 점선은 파지를 해제할 때까지의 남은 경로다. 그리퍼와 기준면은 설명용으로 단순화했다.
+- **최종 형상** — 목표 영역을 7×7 지점에서 검사했다. 파란 점은 네 겹, 주황색은 다른 겹 수로, 49곳 중 45곳이 네 겹이었다. 이 값으로 교차 여부를 판단할 수 없다.
+- **하단** — 왼쪽은 장면별 p95 단축률의 중앙값이다. 오른쪽 점 하나는 [README 표](../readme.md)의 한 장면이며 왼쪽부터 표와 같은 순서다. 별도 재생의 저장 자세와 확정 경로에서 교차가 없으면 솔버 색, 교차가 검출되면 회색으로 표시했다.
+
+## Figure 1 영문 캡션
+
+**LiNE for simulated robotic cloth manipulation.** LiNE applies a shared graph neural network five times per physics step. The sequence shows two successive grasps and the final cloth shape. Solid and dashed curves trace the held vertex before and after each snapshot. The grippers are schematic. At 6 s, 45 of 49 probe sites have four layers. Across nine held-out scenes, the median reduction in p95 step latency was 45.8% relative to NeDO and 33.1% relative to shared-contact VBD. Colored dots mark scenes with no detected crossings at stored poses or along committed frame transitions in one separate rollout per solver.
+
+## 9개 장면 상세 도판
+
+[국문 PNG](assets/line-v019b-abstract-ko.png) · [국문 PDF](assets/line-v019b-abstract-ko.pdf) · [영문 PNG](assets/line-v019b-abstract.png) · [영문 PDF](assets/line-v019b-abstract.pdf) · [상세 비교 PDF](assets/line-v019b-abstract-figure1.pdf)
 
 ![9개 장면에서 측정한 세 솔버의 지연시간과 위험 구간, 양팔 접기 4겹 비교](assets/line-v019b-abstract-ko.png)
 
@@ -59,13 +74,13 @@ CVPR 2023~2025의 의복 동역학·로봇 조작 논문 4편에서 독자가 �
 - 정점 1,089개와 6초간의 제어 명령을 고정했다. [양팔 접기 JSON](benchmarks/v0.19b-500/fold-comparison.json)에서 동일한 계측과 일반 재생 1번을 가져왔다. 4겹 지점 수는 목표 영역 내부의 7×7 수직선에서 계산한 국소 형상 지표다.
 - **해석** — 이 조건에서는 LiNE의 p95가 가장 낮았고, VBD의 4겹 지점이 가장 많았으며, NeDO의 위험 구간 합집합이 가장 작았다. LiNE의 자기교차는 675구간으로 두 기준보다 많았다.
 
-## 그림을 읽는 법
+## 상세 도판을 읽는 법
 
 - **상단** — LiNE v0.19B 추가 500회 모델의 시뮬레이션이다. 왼쪽부터 티셔츠 1.65초, 매달기 1.50초, 스커트 3.50초, 사각 접기 1.10초다.
 - **중앙** — 왼쪽 막대 길이는 스텝 p95와 비례한다. 오른쪽 띠는 각 장면의 시작부터 끝까지를 같은 폭으로 표시한다. 빨간 부분이 위험 구간이며 숫자는 전체 구간에서 차지하는 비율(%)이다. 장면마다 총 길이가 다르므로 띠의 폭만으로 절대 시간을 비교할 수 없다.
 - **하단** — 동일한 카메라와 배율로 6.0초의 양팔 접기 결과를 표시했다. [기존 시간별 상세 도판](https://github.com/nakjun/Sim2PhysicalAI/blob/3cb84fe/docs/assets/line-v019b-abstract-ko.png)에서 중간 시점을 확인할 수 있다.
 
-## Figure 1 영문 캡션
+## 상세 도판 영문 캡션
 
 **LiNE for simulated robotic cloth manipulation.** The top row shows four LiNE rollouts with five shared graph network updates per physics step. Across nine held-out scenes, the median scene-wise reduction in p95 step latency was 45.8% relative to NeDO and 33.1% relative to VBD with shared contact handling. Latencies are medians of three runs per scene. Red segments mark intervals with cloth self-intersection or penetration of the robot or worktop in one separate rollout. LiNE had more unsafe intervals overall. In the bimanual fold at 6 s, NeDO, VBD and LiNE reached four layers at 46, 49 and 45 of 49 probe sites, respectively.
 
@@ -73,5 +88,5 @@ CVPR 2023~2025의 의복 동역학·로봇 조작 논문 4편에서 독자가 �
 
 - 모든 그림은 자체 시뮬레이션의 천 정점·면과 MuJoCo 관절 상태에서 다시 렌더링했다. 참고 논문의 그림 및 영상 프레임은 포함하지 않았다.
 - [세 솔버 계측](../scripts/benchmark_line_visual_vbd.py) · [9개 장면 집계](../scripts/report_line_three_way.py) · [양팔 접기 검증](../scripts/line_visual_comparison.py) · [비교 GIF](../scripts/render_line_fold_comparison.py)
-- [렌더링과 조판 코드](../scripts/render_line_visual_abstract.py) · [평가 원자료](benchmarks/v0.19b-500/suite-comparison.json) · [장면별 GIF와 수치](../readme.md) · [파지·학습 설정](line-v0.19b.md)
+- [요약 도판 코드](../scripts/render_line_teaser.py) · [상세 도판 코드](../scripts/render_line_visual_abstract.py) · [평가 원자료](benchmarks/v0.19b-500/suite-comparison.json) · [장면별 GIF와 수치](../readme.md) · [파지·학습 설정](line-v0.19b.md)
 - 도판은 PyVista·VTK, MuJoCo, ReportLab, PyMuPDF, fontTools와 Brotli로 제작했다. 저장된 궤적과 원본 로봇 자산은 로컬 실험 파일이다. [Pretendard 라이선스](../dashboard/fonts/OFL-Pretendard.txt) · [Franka Panda 자산](https://github.com/google-deepmind/mujoco_menagerie/tree/526cc497b73413ecd990200b926be9357c6e6b26/franka_emika_panda)

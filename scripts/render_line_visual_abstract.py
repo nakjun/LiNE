@@ -101,14 +101,14 @@ def prepare(report):
         render(archived, f"{k}-fold-3", TIMES[-1], "#0689f6", (1.4, -.6, 1.8), camera_bounds=bounds)
 
 
-def register_fonts():
+def register_fonts(extra_text=""):
     """Embed the repository's Pretendard (fontTools with Brotli support)."""
     from fontTools.ttLib import TTFont as VariableFont
     from fontTools.varLib.instancer import instantiateVariableFont
     from fontTools.subset import Subsetter
 
     source = ROOT / "dashboard/fonts/PretendardVariable.woff2"
-    alphabet = Path(__file__).read_text(encoding="utf8") + "".join(map(chr, range(32, 127)))
+    alphabet = Path(__file__).read_text(encoding="utf8") + extra_text + "".join(map(chr, range(32, 127)))
     for name, weight in (("Text", 490), ("Bold", 720), ("Black", 840)):
         font = VariableFont(source)
         font.flavor = None
