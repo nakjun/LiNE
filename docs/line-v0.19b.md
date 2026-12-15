@@ -13,7 +13,7 @@
 
 ## 보류 9개 장면의 NeDO·VBD·LiNE 비교
 
-- [최종 결과와 GIF](../readme.md) · [비교 방법과 도판](line-visual-abstract.md) · [27개 결과 행](benchmarks/v0.19b-500/suite-comparison.csv) · [충돌 구간과 궤적 해시](benchmarks/v0.19b-500/suite-comparison.json) · [81개 실행의 스텝별 시간](benchmarks/v0.19b-500/suite-timings-ms.npz)
+- [9개 장면 GIF](../readme.md#로봇-조작) · [최종 실험 결과표](line-v0.19b-results.md) · [비교 방법과 도판](line-visual-abstract.md) · [27개 결과 행](benchmarks/v0.19b-500/suite-comparison.csv) · [충돌 구간과 궤적 해시](benchmarks/v0.19b-500/suite-comparison.json) · [81개 실행의 스텝별 시간](benchmarks/v0.19b-500/suite-timings-ms.npz)
 - 양팔 사각 접기의 기존 3자 계측을 유지했다. 나머지 8개 장면은 동일 체크포인트·입력으로 세 솔버의 순서를 순환해 다시 측정했다. IPC·떨림·위치 오차는 솔버당 한 번씩 별도로 재생해 계산했다.
 - 기존 2자 평가와는 계측 세션 및 반복 재생의 집계 기준이 다르다. 아래 표는 당시의 재현성·내부 경로 검사를 추적하기 위한 기록으로 보존한다.
 

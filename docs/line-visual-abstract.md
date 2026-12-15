@@ -9,7 +9,7 @@
 - **상단** — 같은 GNN을 물리 스텝마다 다섯 번 호출한다. 가운데 세 그림은 시뮬레이션의 서로 다른 시점이다.
 - **양팔 접기** — 고정된 v0.19B 500회 모델의 1.2초, 4.2초, 6.0초 천 형상을 같은 카메라 각도와 축척으로 투영했다. 주황색 점은 각 팔의 파지 정점이며, 실선은 지나온 경로, 점선은 파지를 해제할 때까지의 남은 경로다. 그리퍼와 기준면은 설명용으로 단순화했다.
 - **최종 형상** — 목표 영역을 7×7 지점에서 검사했다. 파란 점은 네 겹, 주황색은 다른 겹 수로, 49곳 중 45곳이 네 겹이었다. 이 값으로 교차 여부를 판단할 수 없다.
-- **하단** — 왼쪽은 장면별 p95 단축률의 중앙값이다. 오른쪽 점 하나는 [README 표](../readme.md)의 한 장면이며 왼쪽부터 표와 같은 순서다. 별도 재생의 저장 자세와 확정 경로에서 교차가 없으면 솔버 색, 교차가 검출되면 회색으로 표시했다.
+- **하단** — 왼쪽은 장면별 p95 단축률의 중앙값이다. 오른쪽 점 하나는 [장면별 실험 표](line-v0.19b-results.md#장면별-스텝-지연시간)의 한 장면이며 왼쪽부터 표와 같은 순서다. 별도 재생의 저장 자세와 확정 경로에서 교차가 없으면 솔버 색, 교차가 검출되면 회색으로 표시했다.
 
 ## Figure 1 영문 캡션
 
@@ -36,7 +36,7 @@ CVPR 2023~2025의 의복 동역학·로봇 조작 논문 4편에서 독자가 �
 
 - **스텝 p95** — 각 장면에서 LiNE의 단축률을 따로 계산한 뒤 중앙값을 구했다. NeDO 대비 **45.8%**, VBD 대비 **33.1%**다. NeDO 대비 20% 이상 단축한 장면은 9개다.
 - **공통 교차 검사** — 솔버마다 8,127개 확정 구간을 검사했다. 위험 구간은 NeDO 2,434개, VBD 2,664개, LiNE 3,457개다. 시간 단축률은 장면별 중앙값이고, 구간 수는 각 장면의 길이를 그대로 반영한 합계다.
-- **데이터** — [9개 장면 표와 동기화 GIF](../readme.md) · [세 방법의 측정 결과 CSV](benchmarks/v0.19b-500/suite-comparison.csv) · [실행 순서·입력 해시·교차 구간 JSON](benchmarks/v0.19b-500/suite-comparison.json) · [스텝별 시간 NPZ](benchmarks/v0.19b-500/suite-timings-ms.npz)
+- **데이터** — [9개 장면 표](line-v0.19b-results.md) · [동기화 GIF](../readme.md#로봇-조작) · [세 방법의 측정 결과 CSV](benchmarks/v0.19b-500/suite-comparison.csv) · [실행 순서·입력 해시·교차 구간 JSON](benchmarks/v0.19b-500/suite-comparison.json) · [스텝별 시간 NPZ](benchmarks/v0.19b-500/suite-timings-ms.npz)
 - **실험 구성** — 289~1,089개 정점, 300 Hz, RTX 3070 Laptop GPU, PyTorch 2.14.1+cu126, Warp 1.18.0을 사용했다. 양팔 사각 접기는 기존 3자 결과를 유지하고, 나머지 8개는 세 솔버를 다시 실행했다. 메시·그립 명령과 로봇의 관절 자세·충돌체를 대조했다. 솔버 비교는 각 장면 안에서 같은 세션으로 진행했다.
 - **솔버** — NeDO는 GNN 10회 + DAT, VBD는 1 서브스텝에 5회 순회 + DAT, LiNE는 GNN 5회다. [통합 VBD](../scripts/cloth_benchmark/shared_vbd.py)는 Newton 정점 해법과 NeDO의 접촉 탐색·상태 전이를 조합했다. Newton 단독 실행 및 학습용 고정밀 VBD와 설정이 다르다.
 - **계측** — 솔버별 90스텝 예열 후 NeDO → VBD → LiNE, VBD → LiNE → NeDO, LiNE → NeDO → VBD 순으로 측정했다. 매 스텝 준비부터 상태 확정과 GPU 동기화까지 시간을 쟀다. 장면별 단축률은 1 − LiNE의 3회 p95 중앙값 / 비교 솔버의 3회 p95 중앙값이다. NPZ의 각 키는 장면명과 솔버 키를 점으로 연결한 값이며 배열의 각 행은 한 라운드의 스텝별 시간(ms)이다.
@@ -57,7 +57,7 @@ CVPR 2023~2025의 의복 동역학·로봇 조작 논문 4편에서 독자가 �
 | 스커트 들기·정지 | 13.583 | 0.000 |
 | 티셔츠 목둘레 들기 | 19.405 | 0.000 |
 
-동일한 입력에도 NeDO의 궤적이 달라질 수 있다. README의 방법 간 RMSE는 각 장면의 3자 비교에 쓰인 NeDO 재생을 기준으로 다시 계산했다. 따라서 기존 2자 평가와의 RMSE 차이를 LiNE 모델 변경 효과로 해석할 수 없다.
+동일한 입력에도 NeDO의 궤적이 달라질 수 있다. [실험 결과표](line-v0.19b-results.md)의 방법 간 RMSE는 각 장면의 3자 비교에 쓰인 NeDO 재생을 기준으로 다시 계산했다. 따라서 기존 2자 평가와의 RMSE 차이를 LiNE 모델 변경 효과로 해석할 수 없다.
 
 ## 양팔 접기 상세 비교
 
@@ -88,5 +88,5 @@ CVPR 2023~2025의 의복 동역학·로봇 조작 논문 4편에서 독자가 �
 
 - 모든 그림은 자체 시뮬레이션의 천 정점·면과 MuJoCo 관절 상태에서 다시 렌더링했다. 참고 논문의 그림 및 영상 프레임은 포함하지 않았다.
 - [세 솔버 계측](../scripts/benchmark_line_visual_vbd.py) · [9개 장면 집계](../scripts/report_line_three_way.py) · [양팔 접기 검증](../scripts/line_visual_comparison.py) · [비교 GIF](../scripts/render_line_fold_comparison.py)
-- [요약 도판 코드](../scripts/render_line_teaser.py) · [상세 도판 코드](../scripts/render_line_visual_abstract.py) · [평가 원자료](benchmarks/v0.19b-500/suite-comparison.json) · [장면별 GIF와 수치](../readme.md) · [파지·학습 설정](line-v0.19b.md)
+- [요약 도판 코드](../scripts/render_line_teaser.py) · [상세 도판 코드](../scripts/render_line_visual_abstract.py) · [평가 원자료](benchmarks/v0.19b-500/suite-comparison.json) · [장면별 GIF](../readme.md#로봇-조작) · [정량 지표](line-v0.19b-results.md) · [파지·학습 설정](line-v0.19b.md)
 - 도판은 PyVista·VTK, MuJoCo, ReportLab, PyMuPDF, fontTools와 Brotli로 제작했다. 저장된 궤적과 원본 로봇 자산은 로컬 실험 파일이다. [Pretendard 라이선스](../dashboard/fonts/OFL-Pretendard.txt) · [Franka Panda 자산](https://github.com/google-deepmind/mujoco_menagerie/tree/526cc497b73413ecd990200b926be9357c6e6b26/franka_emika_panda)
