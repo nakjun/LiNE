@@ -4,7 +4,7 @@
 
 [국문 PNG](assets/line-v019b-teaser-ko.png) · [국문 PDF](assets/line-v019b-teaser-ko.pdf) · [영문 PNG](assets/line-v019b-teaser.png) · [영문 PDF](assets/line-v019b-teaser.pdf) · [논문 Figure 1 PDF](assets/line-v019b-teaser-figure1.pdf)
 
-![두 번의 접기와 최종 형상, 9개 장면의 스텝 p95 단축률과 교차가 없던 장면 수](assets/line-v019b-teaser-ko.png)
+![두 번의 접기와 최종 형상, 9개 장면의 스텝 p95 단축률과 교차가 없던 장면 수](assets/line-v019b-teaser.png)
 
 - **상단** — 같은 GNN을 물리 스텝마다 다섯 번 호출한다. 가운데 세 그림은 시뮬레이션의 서로 다른 시점이다.
 - **양팔 접기** — 고정된 v0.19B 500회 모델의 1.2초, 4.2초, 6.0초 천 형상을 같은 카메라 각도와 축척으로 투영했다. 주황색 점은 각 팔의 파지 정점이며, 실선은 지나온 경로, 점선은 파지를 해제할 때까지의 남은 경로다. 그리퍼와 기준면은 설명용으로 단순화했다.
@@ -19,7 +19,7 @@
 
 [국문 PNG](assets/line-v019b-abstract-ko.png) · [국문 PDF](assets/line-v019b-abstract-ko.pdf) · [영문 PNG](assets/line-v019b-abstract.png) · [영문 PDF](assets/line-v019b-abstract.pdf) · [상세 비교 PDF](assets/line-v019b-abstract-figure1.pdf)
 
-![9개 장면에서 측정한 세 솔버의 지연시간과 위험 구간, 양팔 접기 4겹 비교](assets/line-v019b-abstract-ko.png)
+![9개 장면에서 측정한 세 솔버의 지연시간과 위험 구간, 양팔 접기 4겹 비교](assets/line-v019b-abstract.png)
 
 ## CVPR 논문의 대표 그림 조사
 

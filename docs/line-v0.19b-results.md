@@ -6,6 +6,8 @@
 
 [장면별 수치 CSV](benchmarks/v0.19b-500/suite-comparison.csv) · [설정·해시·교차 구간 JSON](benchmarks/v0.19b-500/suite-comparison.json) · [스텝별 시간 NPZ](benchmarks/v0.19b-500/suite-timings-ms.npz)
 
+GIF는 위에서부터 VBD, NeDO, LiNE를 같은 물리 시각에 재생한다. 오른쪽 여섯 열은 전체 스텝의 0·20·40·60·80·100%에 가장 가까운 저장 상태다. 파란 테두리는 현재 재생 시각과 가장 가까운 열이다. 정량 지표는 전체 스텝에서 계산했으며, GIF의 재생 속도는 추론 속도를 나타내지 않는다.
+
 ## NeDO · VBD · LiNE 비교
 
 - **속도** — 보류 9개 장면에서 LiNE의 스텝 p95 단축률 중앙값은 **NeDO 대비 45.8%, VBD 대비 33.1%**다. 20% 이상 단축한 장면은 NeDO 대비 **9/9개**, VBD 대비 **8/9개**다.
@@ -24,15 +26,15 @@
 
 | 장면 | 정점 | NeDO (ms) | VBD (ms) | LiNE (ms) | NeDO 대비 단축 | VBD 대비 단축 | 동시 재생 |
 |---|---:|---:|---:|---:|---:|---:|---|
-| 대각선 접기·밀기 | 289 | 23.65 | 13.82 | **12.82** | 45.8% | 7.2% | [GIF](benchmarks/v0.19b-500/three-way/diagonal_slide.gif) |
-| 두 점 시차 비틀기 | 625 | 24.65 | 15.43 | **11.91** | 51.7% | 22.8% | [GIF](benchmarks/v0.19b-500/three-way/delayed_twist.gif) |
-| 펼쳤다 다시 접기 | 441 | 19.38 | 11.62 | **7.32** | 62.2% | 37.0% | [GIF](benchmarks/v0.19b-500/three-way/reopen_refold.gif) |
-| 깃발 교차축 접기 | 723 | 22.81 | 20.07 | **13.66** | 40.1% | 31.9% | [GIF](benchmarks/v0.19b-500/three-way/diffcloth-flag-cross.gif) |
-| 깃발 비대칭 접기 | 949 | 21.88 | 17.60 | **10.67** | 51.2% | 39.4% | [GIF](benchmarks/v0.19b-500/three-way/diffcloth-flag-offset.gif) |
-| 한 점 매달기 | 625 | 27.59 | 20.85 | **12.64** | 54.2% | 39.4% | [GIF](benchmarks/v0.19b-500/three-way/robot-dangle.gif) |
-| 스커트 들기·정지 | 735 | 30.07 | 27.56 | **18.43** | 38.7% | 33.1% | [GIF](benchmarks/v0.19b-500/three-way/robot-skirt.gif) |
-| 양팔 사각 천 접기 | 1,089 | 27.83 | 24.60 | **15.82** | 43.1% | 35.7% | [GIF](assets/line-v019b-fold-comparison.gif) |
-| 티셔츠 목둘레 당기기 | 750 | 22.14 | 22.76 | **16.48** | 25.6% | 27.6% | [GIF](benchmarks/v0.19b-500/three-way/robot-tshirt-neck-lift.gif) |
+| 대각선 접기·밀기 | 289 | 23.65 | 13.82 | **12.82** | 45.8% | 7.2% | [GIF](benchmarks/v0.19b-500/timelines/diagonal_slide.gif) |
+| 두 점 시차 비틀기 | 625 | 24.65 | 15.43 | **11.91** | 51.7% | 22.8% | [GIF](benchmarks/v0.19b-500/timelines/delayed_twist.gif) |
+| 펼쳤다 다시 접기 | 441 | 19.38 | 11.62 | **7.32** | 62.2% | 37.0% | [GIF](benchmarks/v0.19b-500/timelines/reopen_refold.gif) |
+| 깃발 교차축 접기 | 723 | 22.81 | 20.07 | **13.66** | 40.1% | 31.9% | [GIF](benchmarks/v0.19b-500/timelines/diffcloth-flag-cross.gif) |
+| 깃발 비대칭 접기 | 949 | 21.88 | 17.60 | **10.67** | 51.2% | 39.4% | [GIF](benchmarks/v0.19b-500/timelines/diffcloth-flag-offset.gif) |
+| 한 점 매달기 | 625 | 27.59 | 20.85 | **12.64** | 54.2% | 39.4% | [GIF](benchmarks/v0.19b-500/timelines/robot-dangle.gif) |
+| 스커트 들기·정지 | 735 | 30.07 | 27.56 | **18.43** | 38.7% | 33.1% | [GIF](benchmarks/v0.19b-500/timelines/robot-skirt.gif) |
+| 양팔 사각 천 접기 | 1,089 | 27.83 | 24.60 | **15.82** | 43.1% | 35.7% | [GIF](benchmarks/v0.19b-500/timelines/robot-square.gif) |
+| 티셔츠 목둘레 당기기 | 750 | 22.14 | 22.76 | **16.48** | 25.6% | 27.6% | [GIF](benchmarks/v0.19b-500/timelines/robot-tshirt-neck-lift.gif) |
 
 - **동일 조건** — RTX 3070 Laptop GPU에서 메시·그립 명령을 고정하고 로봇 장면은 같은 MuJoCo 자세·충돌체를 사용했다. 물리 스텝은 1/300초다. 양팔 사각 접기는 기존 3자 측정을 유지하고 나머지 8개는 세 솔버를 모두 재측정했다.
 - **계측** — 각 솔버를 90스텝 예열하고 3라운드 동안 실행 순서를 순환했다. 접촉 탐색부터 상태 확정·GPU 동기화까지 포함한다. 렌더링과 오프라인 IPC 검사는 별도로 진행했다.
@@ -97,4 +99,4 @@
 - **반복성** — 3회 반복은 지연시간 측정에 적용했다. 세 솔버의 교차 수와 RMSE는 단일 재생 결과이므로 반복 실험의 성공 확률이나 변동 폭을 알 수 없다. [NeDO·LiNE의 기존 재생과 이번 재생 비교](line-visual-abstract.md#재생-간-차이)
 - **자기충돌** — 확정 경로의 교차 수는 시뮬레이션 중 실제로 교차가 검출된 구간 수다. 동일한 위험 변위를 각 솔버가 얼마나 자주 해소하는지를 나타내는 보정 성공률은 이 실험에서 측정하지 않았다.
 
-[계측 코드](../scripts/benchmark_line_visual_vbd.py) · [집계와 그래프](../scripts/report_line_three_way.py) · [GIF 렌더링](../scripts/render_line_fold_comparison.py)
+[계측 코드](../scripts/benchmark_line_visual_vbd.py) · [집계와 그래프](../scripts/report_line_three_way.py) · [GIF 렌더링](../scripts/render_line_timelines.py)
