@@ -1,6 +1,4 @@
-# Sim2PhysicalAI
-
-**LiNE: A Lightweight Neural Optimizer for Cloth Simulation in Robotic Manipulation**
+# LiNE: A Lightweight Neural Optimizer for Cloth Simulation in Robotic Manipulation**
 
 LiNE는 로봇이 천을 집고, 들고, 접을 때의 움직임을 예측하는 경량 그래프 신경망이다. **파라미터 29,142개**를 공유해 물리 스텝마다 **5회** 호출하며, 추론에 교사 모델이나 별도 충돌 보정기를 사용하지 않는다.
 
