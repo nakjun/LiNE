@@ -138,7 +138,7 @@ def compose(suite, fold, korean=False, paper=False):
     path = ASSETS / (name + ".pdf")
     scale = 178 / 25.4 * 72 / W
     c = Canvas(str(path), pagesize=(W*scale, H*scale), invariant=1, pageCompression=1)
-    c.setAuthor("Sim2PhysicalAI")
+    c.setAuthor("LiNE")
     c.setTitle(TITLE)
     c.scale(scale, scale)
     c.setFillColor(HexColor("#ffffff"))

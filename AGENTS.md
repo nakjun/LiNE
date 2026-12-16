@@ -2,7 +2,8 @@
 
 ## 프로젝트 표기
 
-- 논문 제목은 **LiNE: A Lightweight Neural Optimizer for Cloth Simulation in Robotic Manipulation**으로 표기한다. 모델명은 **LiNE**, 저장소 이름은 **Sim2PhysicalAI**다.
+- 논문 제목은 **LiNE: A Lightweight Neural Optimizer for Cloth Simulation in Robotic Manipulation**으로 표기한다. 모델명과 저장소 이름은 모두 **LiNE**로 통일한다. 공식 저장소는 [LiNE](https://github.com/nakjun/LiNE)다.
+- 논문에서 본 프로젝트와 저장소의 표시명은 **LiNE**만 사용한다. 특정 실험 버전을 인용할 때는 커밋 식별자를 링크 주소에 넣고, 그림의 메타데이터와 배포 문서에도 같은 표기를 적용한다.
 - 채택한 LiNE 모델의 학습 환경, 데이터 분할, 아키텍처, 하이퍼파라미터, 체크포인트 선택은 [학습 설정](docs/line-training.md)에 기록한다.
 - 모든 후속 본학습은 [공통 학습 데이터 정책](docs/training-data-policy.md)을 적용한다. NeDO 원본 데이터와 자체 생성 데이터를 모두 필수로 포함한다.
 

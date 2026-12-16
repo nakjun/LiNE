@@ -13,7 +13,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "outputs" / "nedo-robot-demo"
 DATA = ROOT / "outputs" / "nedo-acceleration" / "dense-holdout"
-PROJECT_NAME = "Sim2PhysicalAI"
+PROJECT_NAME = "LiNE"
 CASE = "split_reopen_33"
 ARMS = ("A", "B")
 CLOTH_Z = 0.760

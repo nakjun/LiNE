@@ -99,7 +99,7 @@ def render(output, clips):
                     picture = Image.new("RGB", (WIDTH, HEIGHT), BG)
                     picture.paste(Image.fromarray(plotter.screenshot()).convert("RGB"), (0, SCENE_TOP))
                     draw = ImageDraw.Draw(picture)
-                    draw.text((34, 22), "Sim2PhysicalAI  /  Double folding public cloth assets", fill=INK, font=heading)
+                    draw.text((34, 22), "LiNE  /  Double folding public cloth assets", fill=INK, font=heading)
                     draw.text((36, 78), title, fill=MUTED, font=body)
                     draw.line((34, 110, WIDTH - 34, 110), fill=LINE, width=2)
                     for c, row in enumerate(clips):

@@ -61,7 +61,7 @@ def render(output):
                 picture = Image.new("RGB", (WIDTH, HEIGHT), BG)
                 picture.paste(Image.fromarray(plotter.screenshot()).convert("RGB"), (0, 160))
                 draw = ImageDraw.Draw(picture)
-                draw.text((32, 22), "Sim2PhysicalAI  /  Held-out sequential fold", fill=INK, font=title)
+                draw.text((32, 22), "LiNE  /  Held-out sequential fold", fill=INK, font=title)
                 draw.text((34, 74), stage(time[k]), fill=MUTED, font=body)
                 draw.text((WIDTH-34, 32), f"{time[k]:.2f} / {time[-1]:.2f} s", fill=INK, font=heading, anchor="ra")
                 draw.line((32, 107, WIDTH - 32, 107), fill=LINE, width=2)

@@ -156,7 +156,7 @@ img{width:100%;display:block}figure{margin:0 auto;max-width:960px}
 button{border:1px solid #bdcbd4;border-radius:6px;background:#fff;font:inherit;padding:6px 13px;cursor:pointer}
 summary{cursor:pointer;font-weight:bold;margin:24px 0 8px}code{overflow-wrap:anywhere}section{overflow-x:auto}
 </style>""" + f"""<title>{label} | 보류 평가</title>
-<nav><strong>Sim2PhysicalAI　/　HELD-OUT TEST</strong><span>
+<nav><strong>LiNE　/　HELD-OUT TEST</strong><span>
 <a href="results.csv">CSV</a>　<a href="results.json">원본 지표 JSON</a></span></nav>
 <h1>{label}</h1><p>NeDO 10회 + DAT와 LiNE 5회 비교　·　RTX 3070 Laptop GPU　·　300 Hz　·　{steps:,} 스텝</p>
 <div class="stats"><span>장면별 p95 단축률 중앙값<b>{speed:.1f}%</b></span>

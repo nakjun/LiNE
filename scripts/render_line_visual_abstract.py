@@ -138,7 +138,7 @@ def compose(suite, comparison, korean=False, paper=False):
     c = Canvas(str(path), pagesize=(WIDTH * scale, (HEIGHT - trim) * scale),
                invariant=1, pageCompression=1)
     c.setTitle(TITLE)
-    c.setAuthor("Sim2PhysicalAI")
+    c.setAuthor("LiNE")
     c.scale(scale, scale)
     c.setFillColor(HexColor("#ffffff"))
     c.rect(0, 0, WIDTH, HEIGHT, stroke=0, fill=1)
